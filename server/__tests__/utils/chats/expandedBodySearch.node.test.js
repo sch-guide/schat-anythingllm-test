@@ -5,7 +5,50 @@ const {
   buildBodySearchQueries,
   mergeBodySearchResults,
   runExpandedBodySearch,
+  runSynonymSearch,
 } = require("../../../utils/chats/expandedBodySearch");
+
+test("출처가 있어도 동의어로 함께 검색하고 양쪽 근거를 보존한다", async () => {
+  const calls = [];
+  const result = await runSynonymSearch({
+    query: "GFS", synonymGroups: [{ terms: ["GFS", "위내시경"] }], limit: 4,
+    search: async (query) => {
+      calls.push(query);
+      return { message: false, sources: [{ id: query === "GFS" ? "wrong" : "right", text: query }], relatedImageSources: [{ image_key: query }] };
+    },
+  });
+  assert.deepEqual(calls, ["GFS", "GFS (위내시경)"]);
+  assert.deepEqual(result.sources.map(s => s.id), ["wrong", "right"]);
+  assert.deepEqual(result.relatedImageSources, [{ image_key: "GFS" }]);
+});
+
+test("동의어 추가 검색 실패가 원래 근거를 없애거나 오류를 숨기지 않는다", async () => {
+  const original = { sources: [{ id: "a", text: "original" }], message: false };
+  const result = await runSynonymSearch({ query: "GFS", synonymGroups: [{ terms: ["GFS", "위내시경"] }], search: async q => {
+    if (q !== "GFS") throw Error("추가 검색 실패");
+    return original;
+  } });
+  assert.deepEqual(result, original);
+  const error = { sources: [], message: "검색 장애" };
+  let calls = 0;
+  assert.deepEqual(await runSynonymSearch({ query: "GFS", synonymGroups: [{ terms: ["GFS", "위내시경"] }], search: async () => { calls++; return error; } }), error);
+  assert.equal(calls, 1);
+});
+
+test("등록된 동의어가 없으면 검색을 늘리지 않는다", async () => {
+  let calls = 0;
+  await runSynonymSearch({ query: "수혈", search: async () => { calls++; return { sources: [], message: false }; } });
+  assert.equal(calls, 1);
+});
+
+test("일반 본문 검색도 동의어를 전달하면 결과 유무와 관계없이 함께 검색한다", async () => {
+  const calls = [];
+  await runExpandedBodySearch({ originalQuestion: "GFS 준비", synonymGroups: [{ terms: ["GFS", "위내시경"] }], search: async ({ input }) => {
+    calls.push(input);
+    return { sources: [{ id: input, text: input }], message: false };
+  } });
+  assert.ok(calls.includes("GFS 준비 (위내시경)"));
+});
 
 test("평가 도구 질문은 특정 약어 하드코딩 없이 최대 세 개의 로컬 변형을 만든다", () => {
   assert.deepEqual(buildBodySearchQueries("NRS"), [

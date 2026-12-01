@@ -19,6 +19,7 @@ function fixture() {
     performSimilaritySearch:async()=>{if(state.onSearch)await state.onSearch();return {contextTexts:['synthetic evidence'],sources:[{document_name:'synthetic',page:3}],relatedImageSources:[]};}};
   const connector={promptWindowLimit:()=>1000,defaultTemp:0};
   const modules={
+    '../synonyms':{getActiveGroups:async()=>[]},
     '../agents/aibitat/utils/sheetDepartmentContacts':{departmentContactTarget:require('../../utils/agents/aibitat/utils/sheetDepartmentContacts').departmentContactTarget,resolveWorkspaceDepartmentContact:async()=>state.contact||null},
     uuid:{v4:()=>`uuid-${state.records.length}`},
     '../DocumentManager':{DocumentManager:class {async pinnedDocs(){if(state.onPins)await state.onPins();return [];}}},

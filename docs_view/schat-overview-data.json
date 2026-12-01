@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedOn": "2026-11-10",
+  "generatedOn": "2026-12-02",
   "project": {
     "name": "SCHAT 병원 실무지침 AI 시스템",
     "relationship": "AnythingLLM의 서비스 기반에 직접 검증한 SCHAT 검색과 병원 전용 기능을 적용함.",
@@ -293,13 +293,13 @@
     "document": "docs/00_현재상태/SCHAT_버전_체계.md"
   },
   "tests": {
-    "totalFiles": 318,
+    "totalFiles": 323,
     "byArea": {
       "frontend": 85,
-      "server": 196,
-      "collector": 13,
+      "server": 198,
+      "collector": 14,
       "Python 안전검사": 13,
-      "저장소 검사": 11
+      "저장소 검사": 13
     }
   },
   "safeguards": [
@@ -310,6 +310,20 @@
     "검색 관련 변경 뒤 기존 질문 회귀검사를 실행함."
   ],
   "history": [
+    {
+      "date": "2026-12-02",
+      "title": "PC 검색개선 의미검색시험",
+      "summary": "﻿",
+      "feature": "PC 검색개선 의미검색시험",
+      "document": "docs/01_작업일지/2026-12-02_PC_검색개선_의미검색시험.md"
+    },
+    {
+      "date": "2026-12-01",
+      "title": "2026-12-01 PC 전용 동의어 검색 시험",
+      "summary": "사용자가 Chroma 컨테이너의 Python 부재와 서버 메모리(총 3.8GB, 사용 가능 2.2GB, 스왑 4.0GB 중 1.8GB 사용)를 알려 주었다. 이 값은 사용자 제공 정보이며 에이전트가 서버에서 실측하지 않았다.",
+      "feature": "PC 동의어 검색시험",
+      "document": "docs/01_작업일지/2026-12-01_PC_동의어_검색시험.md"
+    },
     {
       "date": "2026-11-09",
       "title": "챗봇 점검: 체크리스트 새 판 재검토 줄이기, 👎 처리 완료 알림",

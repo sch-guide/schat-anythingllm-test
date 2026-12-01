@@ -127,11 +127,11 @@ async function chatPrompt(workspace, user = null, opts = {}) {
     workspace?.openAiPrompt ??
     (await SystemSettings.effectiveDefaultSystemPrompt?.()) ??
     SystemSettings.saneDefaultSystemPrompt;
-  const systemPrompt = await SystemPromptVariables.expandSystemPromptVariables(
+  const systemPrompt = require('./searchAnswerRules').withSearchAnswerRules(await SystemPromptVariables.expandSystemPromptVariables(
     basePrompt,
     user?.id,
     workspace?.id
-  );
+  ));
 
   // Memories are scoped per-user, but in single-user mode they are stored with a
   // null userId. Never inject them into anonymous/unauthenticated contexts.

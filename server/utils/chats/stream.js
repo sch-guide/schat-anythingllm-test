@@ -346,6 +346,7 @@ async function streamChatWithWorkspace(
               originalQuestion: relatedImageSearchQuery,
               expandedBodyQuery: bodySearchQuery,
               topN: workspace?.topN,
+              synonymGroups: await require("../synonyms").getActiveGroups(),
               search: ({
                 input,
                 includeRelatedImages,

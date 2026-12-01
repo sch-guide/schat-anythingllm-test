@@ -11,10 +11,11 @@ function textLength(documents = []) {
 
 class PDFLoader {
   // directoryLayout: 전화번호부처럼 표로 된 문서는 칸 사이 간격을 공백으로 살림.
-  constructor(filePath, { splitPages = true, directoryLayout = false } = {}) {
+  constructor(filePath, { splitPages = true, directoryLayout = false, tableLayout = false } = {}) {
     this.filePath = filePath;
     this.splitPages = splitPages;
     this.directoryLayout = directoryLayout;
+    this.tableLayout = tableLayout;
   }
 
   async load() {
@@ -89,6 +90,8 @@ class PDFLoader {
           normalizeDirectoryText,
         } = require("../directoryText");
         text = normalizeDirectoryText(joinWithCellGaps(content.items));
+      } else if (this.tableLayout) {
+        text = require('../tableText').joinWithColumnGaps(content.items);
       } else {
         let lastY;
         const textItems = [];
