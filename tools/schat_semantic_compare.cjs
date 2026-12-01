@@ -22,7 +22,7 @@ async function main(){
  const source=fs.readFileSync(path.join(root,'server/utils/vectorDbProviders/chroma/index.js'),'utf8');
  const method=source.match(/  async similarityResponse\([\s\S]*?(?=\n  \/\*\*)/u)?.[0];
  if(!method)throw Error('검색 함수 추출 실패');
- const bindings={...bm,isEmployeeSearchDocument,sourceIdentifier:m=>m.document_id||m.title,searchCache:{loadCorpus:()=>{throw Error('외부 저장소 접근 금지');}}};
+ const bindings={...bm,...require('../server/utils/vectorDbProviders/chroma/exactEvidence'),isEmployeeSearchDocument,sourceIdentifier:m=>m.document_id||m.title,searchCache:{loadCorpus:()=>{throw Error('외부 저장소 접근 금지');}}};
  const similarityResponse=new Function(...Object.keys(bindings),`return ({${method}}).similarityResponse`)(...Object.values(bindings));
  const queryRanks=new Map();
  const rankVector=input=>{
@@ -40,7 +40,8 @@ async function main(){
  const questions=u.csvParse(fs.readFileSync(path.join(root,'reports/test_questions.csv'),'utf8'));
  const equivalences=JSON.parse(fs.readFileSync(path.join(folder,'server-Mt5RbntE/chunk-comparison-with-equivalence.json'),'utf8')).equivalents;
  const trials=[];
- const conditions=[['before',true,u.observed,4],['code-only',false,u.observed,4],['after',false,[...u.observed.filter(g=>!g.terms.includes('단독라인')),...u.proposed],4],['after-top6',false,[...u.observed.filter(g=>!g.terms.includes('단독라인')),...u.proposed],6]];
+ const followup=process.argv.includes('--followup');
+ const conditions=followup?[['followup',false,[...u.observed.filter(g=>!g.terms.includes('단독라인')),...u.proposed],4]]:[['before',true,u.observed,4],['code-only',false,u.observed,4],['after',false,[...u.observed.filter(g=>!g.terms.includes('단독라인')),...u.proposed],4],['after-top6',false,[...u.observed.filter(g=>!g.terms.includes('단독라인')),...u.proposed],6]];
  for(const [label,original,groups,topN] of conditions){
   const loaded=u.loadSearch(original);const results=[];
   for(const q of questions){
@@ -55,8 +56,11 @@ async function main(){
   }
   trials.push({label,topN,total:questions.length,hits:results.filter(r=>r.hit).length,bodyHits:results.filter(r=>r.bodyHit).length,codeHash:loaded.hash,results});
  }
- const result={scope:'PC 설정 모델로 질문 임베딩 + 기존 벡터의 정확 코사인 검색 + 앱 실제 결합 함수. 운영 HNSW 근사 검색·전체 동의어·고정 문서·공개 버전 상태·답변 생성은 재현하지 않음.',model:vectors.model,dimension:vectors.dimension,queryCache:queryRanks.size,similarityFunctionHash:sha(method),trials};
- const output=path.join(folder,`semantic-comparison-${questions.length}.json`);if(fs.existsSync(output))throw Error('기존 결과 덮어쓰기 금지');
+ const result={scope:'PC 설정 모델로 질문 임베딩 + 기존 벡터의 정확 코사인 검색 + 앱 실제 결합 함수. 운영 HNSW 근사 검색·전체 동의어·고정 문서·공개 버전 상태·답변 생성은 재현하지 않음.',model:vectors.model,dimension:vectors.dimension,queryCache:queryRanks.size,similarityFunctionHash:sha(method),bm25Hash:sha(fs.readFileSync(path.join(root,'server/utils/vectorDbProviders/chroma/schatBm25.js'))),exactEvidenceHash:sha(fs.readFileSync(path.join(root,'server/utils/vectorDbProviders/chroma/exactEvidence.js'))),historicalComparisonHash:sha(fs.readFileSync(path.join(folder,'semantic-comparison-36.json'))),trials};
+ const customTag=process.argv.find(a=>a.startsWith('--tag='))?.slice(6);
+ if(customTag&&!/^[a-z0-9-]{1,32}$/u.test(customTag))throw Error('결과 이름 형식 확인 필요');
+ const tag=customTag?`-${customTag}`:process.argv.includes('--final')?'-final':'';
+ const output=path.join(folder,`semantic-comparison-${questions.length}${followup?'-followup':''}${tag}.json`);if(fs.existsSync(output))throw Error('기존 결과 덮어쓰기 금지');
  fs.writeFileSync(output,JSON.stringify(result,null,2));console.log(JSON.stringify(trials.map(({results,...s})=>s)));
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

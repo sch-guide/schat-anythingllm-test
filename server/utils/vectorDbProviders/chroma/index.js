@@ -20,6 +20,7 @@ const {
 const { buildImageDescriptionChunks } = require("./imageDescriptionChunks");
 const { attachVectorIdentity } = require("./sourceIdentity");
 const searchCache = require("./searchCache");
+const { addExactEvidenceCandidates } = require('./exactEvidence');
 const { startTimer } = require("../../schatTiming");
 const {
   getActiveGroups: getActiveSynonymGroups,
@@ -328,6 +329,9 @@ class Chroma extends VectorDatabase {
       });
       fused = limitImageDescriptionCandidates(fused, {
         maxImageResults: 1,
+      });
+      fused = addExactEvidenceCandidates(fused, corpusDocuments, {
+        queryText, topN: evidenceTopN,
       });
       if (includeRelatedImages && isImageRequest(relatedImageQueryText))
         relatedImageSources = addSamePageImageCandidates(relatedImageSources, {

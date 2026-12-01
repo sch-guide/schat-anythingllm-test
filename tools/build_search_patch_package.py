@@ -9,6 +9,9 @@ import tarfile
 root=Path(__file__).resolve().parents[1]
 base='1a39592600634c618015d3007e23a83b0e3402f2'
 files=[
+ 'server/utils/vectorDbProviders/chroma/index.js',
+ 'server/utils/vectorDbProviders/chroma/schatBm25.js',
+ 'server/utils/vectorDbProviders/chroma/exactEvidence.js',
  'server/utils/chats/expandedBodySearch.js',
  'server/utils/chats/stream.js',
  'server/utils/agents/aibitat/plugins/memory.js',

@@ -75,6 +75,10 @@ const COVERAGE_REQUEST_WORDS = new Set([
   "궁금합니다",
   "부탁해",
   "부탁해요",
+  "체크리스트",
+  "체크리스트로",
+  "만들어줘",
+  "만들어주세요",
   // conversational endings seen in staff questions
   "어때",
   "의미야",

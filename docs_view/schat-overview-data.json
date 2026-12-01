@@ -293,10 +293,10 @@
     "document": "docs/00_현재상태/SCHAT_버전_체계.md"
   },
   "tests": {
-    "totalFiles": 323,
+    "totalFiles": 324,
     "byArea": {
       "frontend": 85,
-      "server": 198,
+      "server": 199,
       "collector": 14,
       "Python 안전검사": 13,
       "저장소 검사": 13
