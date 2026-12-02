@@ -82,7 +82,7 @@ const Document = {
   },
 
   addDocuments: async function (workspace, additions = [], userId = null) {
-    additions = additions.map(canonicalDocumentPath);
+    additions = [...new Set(additions.map(canonicalDocumentPath))];
     const VectorDb = getVectorDbClass();
     if (additions.length === 0) return { failed: [], embedded: [] };
     const { fileData } = require("../utils/files");
@@ -90,6 +90,7 @@ const Document = {
     const embedded = [];
     const failedToEmbed = [];
     const errors = new Set();
+    let workspaceDocuments = null;
 
     emitProgress(workspace.slug, {
       type: "batch_starting",
@@ -109,6 +110,10 @@ const Document = {
       };
 
       const references = await prisma.workspace_documents.findMany({ where: { docpath: path } });
+      if (references.some(document => document.workspaceId === workspace.id && !isArchivedDocument(document))) {
+        emitProgress(workspace.slug, { type: "doc_complete", ...docProgress });
+        continue;
+      }
       if (references.some((document) =>
         isArchivedDocument(document) && document.workspaceId === workspace.id
       ) || (references.length > 0 && references.every(isArchivedDocument))) {
@@ -132,6 +137,21 @@ const Document = {
 
       const docId = uuidv4();
       const { pageContent: _pageContent, ...metadata } = data;
+      workspaceDocuments ||= await prisma.workspace_documents.findMany({where:{workspaceId:workspace.id}});
+      const titleKey = value => String(value || "").replace(/\\/g,"/").split("/").pop().normalize("NFC").toLowerCase();
+      const sameNameCopy = workspaceDocuments.some(document => {
+        if (isArchivedDocument(document)) return false;
+        const existing = safeJsonParse(document.metadata, {});
+        return metadata.document_id && existing?.document_id && metadata.document_id !== existing.document_id &&
+          titleKey(metadata.title) && titleKey(metadata.title) === titleKey(existing.title);
+      });
+      if (sameNameCopy) {
+        const error = "같은 이름의 문서가 이미 등록되어 있습니다. 기존 문서를 확인하거나 문서 업데이트를 이용해 주세요.";
+        failedToEmbed.push(path);
+        errors.add(error);
+        emitProgress(workspace.slug, {type:"doc_failed",...docProgress,error});
+        continue;
+      }
       const newDoc = {
         docId,
         filename: path.split(/[/\\]/).pop(),
@@ -171,6 +191,7 @@ const Document = {
 
       try {
         await prisma.workspace_documents.create({ data: newDoc });
+        workspaceDocuments.push(newDoc);
         embedded.push(path);
         emitProgress(workspace.slug, {
           type: "doc_complete",
@@ -216,29 +237,30 @@ const Document = {
   },
 
   removeDocuments: async function (workspace, removals = [], userId = null) {
+    removals = [...new Set(removals.map(canonicalDocumentPath))];
     const VectorDb = getVectorDbClass();
     if (removals.length === 0) return;
 
     for (const path of removals) {
-      const document = await this.get({
-        docpath: path,
-        workspaceId: workspace.id,
-      });
-      if (!document || isArchivedDocument(document)) continue;
-      await VectorDb.deleteDocumentFromNamespace(
-        workspace.slug,
-        document.docId
-      );
+      const documents = await prisma.workspace_documents.findMany({where:{docpath:path,workspaceId:workspace.id}});
+      for (const document of documents) {
+        if (isArchivedDocument(document)) continue;
+        await VectorDb.deleteDocumentFromNamespace(
+          workspace.slug,
+          document.docId
+        );
 
-      try {
-        await prisma.workspace_documents.delete({
-          where: { id: document.id, workspaceId: workspace.id },
-        });
-        await prisma.document_vectors.deleteMany({
-          where: { docId: document.docId },
-        });
-      } catch (error) {
-        console.error(error.message);
+        try {
+          await prisma.workspace_documents.delete({
+            where: { id: document.id, workspaceId: workspace.id },
+          });
+          await prisma.document_vectors.deleteMany({
+            where: { docId: document.docId },
+          });
+        } catch (error) {
+          console.error(error.message);
+          throw error;
+        }
       }
     }
 
@@ -415,4 +437,21 @@ for (const name of ['addDocuments', 'removeDocuments', 'update']) {
     return require('../utils/documentUpdates/guard').guard.read(()=>method(...args),keys);
   };
 }
+// Registration jobs in the single SCHAT HTTP process are serialized per
+// workspace: duplicate checks and vector writes must form one operation.
+const registrations = new Map();
+const addDocuments = Document.addDocuments.bind(Document);
+Document.addDocuments = async (...args) => {
+  const key = args[0]?.id;
+  const previous = registrations.get(key) || Promise.resolve();
+  let release;
+  const current = new Promise(resolve => { release = resolve; });
+  registrations.set(key, current);
+  await previous;
+  try { return await addDocuments(...args); }
+  finally {
+    release();
+    if (registrations.get(key) === current) registrations.delete(key);
+  }
+};
 module.exports = { Document };

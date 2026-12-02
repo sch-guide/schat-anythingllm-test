@@ -6,6 +6,11 @@ const os=require('node:os');
 const vm=require('node:vm');
 const {EventEmitter}=require('node:events');
 const shared=require('../../utils/documentUpdates/guard');
+// Byte-free fixtures here test locks, not duplicate detection (tested with real files separately).
+const duplicates=require('../../utils/files/duplicateDocuments');
+const originalDuplicateGuard=duplicates.withUniqueUpload;
+test.before(()=>{duplicates.withUniqueUpload=async(_options,operation)=>operation();});
+test.after(()=>{duplicates.withUniqueUpload=originalDuplicateGuard;});
 function routesFor(filename,collect) {
   const module={exports:{}},routes=new Map();
   const http={reqBody:r=>r.body||{},safeJsonParse:(s,f)=>{try{return JSON.parse(s);}catch{return f;}},multiUserMode:()=>false,userFromSession:async()=>({id:1})};

@@ -314,6 +314,7 @@ function defaultRoot() {
 }
 const guard = new UpdateGuard(defaultRoot());
 async function catalogWriteLease(request,response,operation) {
+  const finishUpload = require('../files/uploadReservations').beginProcessing(request);
   try {
     const {documentKey}=require('./scopes');
     const name=request.file?.originalname;
@@ -325,14 +326,19 @@ async function catalogWriteLease(request,response,operation) {
     // Include synchronous scope validation and asynchronous work in one error
     // boundary: Express 4 does not consume a rejected async route promise.
     // A disconnected response does not imply catalog writes have stopped.
-    return await guard.read(operation,[...new Set(names.map(documentKey))]);
+    return await guard.read(
+      ()=>require('../files/duplicateDocuments').withUniqueUpload({file:request.file,metadata},operation),
+      [...new Set(names.map(documentKey))]
+    );
   } catch(error) {
     if(response.headersSent || response.destroyed || response.writableEnded)return;
+    if(error?.code==='DUPLICATE_DOCUMENT')
+      return response.status(409).json({success:false,code:error.code,error:error.message});
     if(error?.message==='DOCUMENT_UPDATE_INVALID_SCOPE')
       return response.status(400).json({success:false,code:'DOCUMENT_UPDATE_INVALID_SCOPE',error:'문서 이름 또는 제목을 확인해 주세요.'});
     if(['DOCUMENT_UPDATE_BUSY','DOCUMENT_UPDATE_LOCKED'].includes(error?.message))
       return response.status(423).json({success:false,code:'DOCUMENT_UPDATE_LOCKED',error:'이 문서는 지금 업데이트 중입니다. 잠시 후 다시 시도해 주세요.'});
     return response.status(500).json({success:false,code:'DOCUMENT_UPLOAD_FAILED',error:'문서 업로드를 완료하지 못했습니다.'});
-  }
+  } finally { finishUpload(); }
 }
 module.exports = { UpdateGuard, guard, catalogWriteLease, processOwner, ownerHasExited, retainedJobs };

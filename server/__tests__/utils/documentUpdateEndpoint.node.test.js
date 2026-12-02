@@ -6,7 +6,7 @@ const vm = require("node:vm");
 
 // Execute the real route and authentication/role/workspace middleware. Only
 // session decoding, persistence, and the upload/replace side effects are fakes.
-function setup({ role = "admin", workspaceAllowed = true, suspended = false, scopedOperations } = {}) {
+function setup({ role = "admin", workspaceAllowed = true, suspended = false, scopedOperations, duplicateContent=false } = {}) {
   const root = path.resolve(__dirname, "../..");
   const effects = [];
   const user = { id: 1, role, suspended, must_change_password: false };
@@ -70,8 +70,14 @@ function setup({ role = "admin", workspaceAllowed = true, suspended = false, sco
     "./originalSpreadsheets": () => {},
     "./answerFeedback": { feedbackSaveHandler: () => () => {} },
     "../utils/documentUpdates/upload": {
-      handleDocumentUpdateUpload(request, _, next) { effects.push("upload"); request.files = []; next(); },
+      handleDocumentUpdateUpload(request, _, next) { effects.push("upload"); request.files = duplicateContent?[{path:'synthetic.pdf'}]:[]; next(); },
       async cleanupIncoming() { effects.push("cleanup"); },
+    },
+    "../utils/files/duplicateDocuments": {
+      async withUniqueContentBatch(_files,operation) {
+        if(!duplicateContent)return operation();
+        const error=new Error('같은 문서가 이미 있습니다.');error.code='DUPLICATE_DOCUMENT';throw error;
+      },
     },
     "../utils/documentUpdates/service": {
       async executeDocumentUpdate(input) {
@@ -166,4 +172,11 @@ test("authorized admin reaches upload and replacement after readiness review", a
   assert.equal(response.statusCode, 200);
   assert.equal(response.body.success, true);
   assert.deepEqual(effects, ['upload','replace','cleanup']);
+});
+
+test('unchanged PDF update is refused before replacement and cleans up only the incoming upload',async()=>{
+  const {invoke,effects}=setup({duplicateContent:true});
+  const response=await invoke('Bearer synthetic-session');
+  assert.equal(response.statusCode,409);assert.equal(response.body.code,'DUPLICATE_DOCUMENT');
+  assert.deepEqual(effects,['upload','cleanup']);
 });

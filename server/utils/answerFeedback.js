@@ -75,6 +75,7 @@ function present(row, full = false) {
 // The caller must supply a dedicated Prisma client with logging disabled.
 // Do not log raw driver exceptions; they can contain private free text.
 const FEEDBACK_NOTIFICATION_KIND = "feedback_resolved";
+const ADMIN_FEEDBACK_NOTIFICATION_KIND = "admin_new_answer_feedback";
 const FEEDBACK_DEFAULT_RESOLUTION = "보내 주신 의견을 확인하고 답변을 수정했습니다.";
 const FEEDBACK_REASON_LABELS = { wrong: "틀린 내용", not_found: "원하는 내용을 못 찾음" };
 
@@ -118,6 +119,14 @@ function createAnswerFeedbackStore(db, clock = Date.now) {
           userId
         );
         if (!owned.length) throw fault("NOT_FOUND");
+        // 같은 미처리 평가를 고쳐 저장하거나 요청을 재전송해도 알림은 한 번만 보낸다.
+        const alreadyOpen = value.feedback === false
+          ? await tx.$queryRawUnsafe(
+              "SELECT id FROM schat_answer_feedback WHERE userId=? AND chatId=? AND feedback=0 AND status='open'",
+              userId,
+              chatId
+            )
+          : [];
         if (value.feedback === null) {
           await tx.$executeRawUnsafe(
             "DELETE FROM schat_answer_feedback WHERE userId=? AND chatId=?",
@@ -146,6 +155,22 @@ function createAnswerFeedbackStore(db, clock = Date.now) {
           workspaceId,
           userId
         );
+        if (value.feedback === false && !alreadyOpen.length) {
+          const admins = await tx.$queryRawUnsafe(
+            "SELECT id FROM users WHERE role='admin' AND suspended=0 AND id<>? ORDER BY id",
+            userId
+          );
+          for (const admin of admins) {
+            // 질문·메모·직원 식별정보는 알림 메시지에 복사하지 않는다.
+            await tx.$executeRawUnsafe(
+              "INSERT INTO schat_user_notifications (user_id,report_id,kind,message,read_at,createdAt) VALUES (?,NULL,?,?,NULL,?)",
+              Number(admin.id),
+              ADMIN_FEEDBACK_NOTIFICATION_KIND,
+              `새 답변 평가가 접수되었습니다 (${FEEDBACK_REASON_LABELS[value.reason]}).`,
+              clock()
+            );
+          }
+        }
         return { ...value, chatId };
       });
     },
@@ -248,5 +273,6 @@ module.exports = {
   answerFeedbackStore,
   maskMemo,
   FEEDBACK_NOTIFICATION_KIND,
+  ADMIN_FEEDBACK_NOTIFICATION_KIND,
   presentFeedbackNotification,
 };

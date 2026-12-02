@@ -4,6 +4,20 @@ const fs = require("fs");
 const { v4 } = require("uuid");
 const { normalizePath, sanitizeFileName } = require(".");
 const { defaultStorageRoot } = require("../originalDocuments");
+const uploadReservations = require("./uploadReservations");
+
+function documentUploadDirectory() {
+  return process.env.NODE_ENV === "development"
+    ? path.resolve(__dirname, "../../../collector/hotdir")
+    : path.resolve(process.env.STORAGE_DIR, "../../collector/hotdir");
+}
+function documentUploadFilename(request, file, cb) {
+  try {
+    file.originalname = sanitizeFileName(normalizePath(Buffer.from(file.originalname, "latin1").toString("utf8")));
+    uploadReservations.reserveUpload(request, file.originalname, documentUploadDirectory());
+    cb(null, file.originalname);
+  } catch (error) { cb(error); }
+}
 
 /**
  * Handle File uploads for auto-uploading.
@@ -17,12 +31,7 @@ const fileUploadStorage = multer.diskStorage({
         : path.resolve(process.env.STORAGE_DIR, `../../collector/hotdir`);
     cb(null, uploadOutput);
   },
-  filename: function (_, file, cb) {
-    file.originalname = sanitizeFileName(
-      normalizePath(Buffer.from(file.originalname, "latin1").toString("utf8"))
-    );
-    cb(null, file.originalname);
-  },
+  filename: documentUploadFilename,
 });
 
 /**
@@ -37,12 +46,7 @@ const fileAPIUploadStorage = multer.diskStorage({
         : path.resolve(process.env.STORAGE_DIR, `../../collector/hotdir`);
     cb(null, uploadOutput);
   },
-  filename: function (_, file, cb) {
-    file.originalname = sanitizeFileName(
-      normalizePath(Buffer.from(file.originalname, "latin1").toString("utf8"))
-    );
-    cb(null, file.originalname);
-  },
+  filename: documentUploadFilename,
 });
 
 const originalPdfUploadStorage = multer.diskStorage({
@@ -102,11 +106,13 @@ const pfpUploadStorage = multer.diskStorage({
  * @param {NextFunction} next
  */
 function handleFileUpload(request, response, next) {
+  uploadReservations.observeUpload(request, response);
   const upload = multer({ storage: fileUploadStorage }).single("file");
   upload(request, response, function (err) {
     if (err) {
+      uploadReservations.releaseUpload(request);
       response
-        .status(500)
+        .status(err.code === "DUPLICATE_DOCUMENT" ? 409 : 500)
         .json({
           success: false,
           error: `Invalid file upload. ${err.message}`,
@@ -126,11 +132,13 @@ function handleFileUpload(request, response, next) {
  * @param {NextFunction} next
  */
 function handleAPIFileUpload(request, response, next) {
+  uploadReservations.observeUpload(request, response);
   const upload = multer({ storage: fileAPIUploadStorage }).single("file");
   upload(request, response, function (err) {
     if (err) {
+      uploadReservations.releaseUpload(request);
       response
-        .status(500)
+        .status(err.code === "DUPLICATE_DOCUMENT" ? 409 : 500)
         .json({
           success: false,
           error: `Invalid file upload. ${err.message}`,

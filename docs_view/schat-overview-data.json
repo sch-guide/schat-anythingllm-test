@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedOn": "2026-12-02",
+  "generatedOn": "2026-12-03",
   "project": {
     "name": "SCHAT 병원 실무지침 AI 시스템",
     "relationship": "AnythingLLM의 서비스 기반에 직접 검증한 SCHAT 검색과 병원 전용 기능을 적용함.",
@@ -293,13 +293,13 @@
     "document": "docs/00_현재상태/SCHAT_버전_체계.md"
   },
   "tests": {
-    "totalFiles": 324,
+    "totalFiles": 328,
     "byArea": {
-      "frontend": 85,
-      "server": 199,
+      "frontend": 86,
+      "server": 201,
       "collector": 14,
       "Python 안전검사": 13,
-      "저장소 검사": 13
+      "저장소 검사": 14
     }
   },
   "safeguards": [
@@ -311,11 +311,46 @@
   ],
   "history": [
     {
+      "date": "2026-12-03",
+      "title": "2026-12-03 GitHub 전달 전 최종 검증",
+      "summary": "사용자가 문제 없으면 Git에 올려 달라고 요청했다. 전달 대상은 이 기능 비교 저장소의 `origin/fix-search-test`이며, `main` 병합·운영 서버 반영·Git 태그·릴리스 발행은 작업 범위에 넣지 않았다.",
+      "feature": "GitHub 전달 최종검증",
+      "document": "docs/01_작업일지/2026-12-03_GitHub_전달_최종검증.md"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "신고 평가 관리자알림 점검",
+      "summary": "﻿",
+      "feature": "신고 평가 관리자알림 점검",
+      "document": "docs/01_작업일지/2026-12-02_신고_평가_관리자알림_점검.md"
+    },
+    {
       "date": "2026-12-02",
       "title": "PC 검색개선 의미검색시험",
       "summary": "﻿",
       "feature": "PC 검색개선 의미검색시험",
       "document": "docs/01_작업일지/2026-12-02_PC_검색개선_의미검색시험.md"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "2026-12-02 전반 점검과 Google Cloud 업로드 준비",
+      "summary": "사용자가 전반 수정 필요 여부 점검과 Google Console 업로드 지원을 요청했다. 독립 검토에서 현재 검색·알림·문서 관리 수정의 새 확정 중요 결함은 없었다. 기존 13개 파일 패키지는 최신 문서 관리 코드를 포함하지 않아 그대로 사용할 수 없음을 확인했다.",
+      "feature": "전반점검 Google 업로드준비",
+      "document": "docs/01_작업일지/2026-12-02_전반점검_Google_업로드준비.md"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "2026-12-02 문서 삭제 버튼과 중복 등록 방지",
+      "summary": "사용자가 PDF 삭제 아이콘 부재와 같은 문서의 중복 등록 방지를 요청하여 PC의 `fix-search-test` 갈래만 수정했다. 기존 병원 문서·기존 DB·운영 서버·GitHub main에 접근하거나 변경하지 않았고 commit·push는 하지 않았다.",
+      "feature": "문서삭제 중복등록 방지",
+      "document": "docs/01_작업일지/2026-12-02_문서삭제_중복등록_방지.md"
+    },
+    {
+      "date": "2026-12-02",
+      "title": "2026-12-02 PC Docker 관리자 비밀번호 초기화",
+      "summary": "비밀번호를 잊었다는 사용자 요청으로 PC Docker의 계정을 확인했다. 같은 이름의 관리자·일반 직원 계정이 있어 구분을 요청했고, 사용자의 최종 선택인 관리자 한 개만 초기화했다.",
+      "feature": "PC Docker 관리자 비밀번호 초기화",
+      "document": "docs/01_작업일지/2026-12-02_PC_Docker_관리자_비밀번호_초기화.md"
     },
     {
       "date": "2026-12-01",

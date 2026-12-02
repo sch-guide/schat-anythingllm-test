@@ -1,4 +1,9 @@
 const test = require('node:test');
+// Byte-free fixtures here test locks, not duplicate detection (tested with real files separately).
+const duplicates=require('../../utils/files/duplicateDocuments');
+const originalDuplicateGuard=duplicates.withUniqueUpload;
+test.before(()=>{duplicates.withUniqueUpload=async(_options,operation)=>operation();});
+test.after(()=>{duplicates.withUniqueUpload=originalDuplicateGuard;});
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const os = require('node:os');

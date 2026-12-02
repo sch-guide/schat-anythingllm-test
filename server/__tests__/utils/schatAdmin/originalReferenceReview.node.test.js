@@ -45,6 +45,18 @@ test('unreadable conversation references fail closed instead of counting zero',(
   const next=input();next.chats[0].response='{broken';
   assert.equal(review.collectOriginalReferences(next),null);
 });
+
+test('empty pending answers do not block reference checks for every old document',()=>{
+  const next=input();
+  for(const response of ['', '  ', null, undefined, 'null'])
+    next.chats.push({id:next.chats.length+1,response});
+  const result=review.collectOriginalReferences(next);
+  assert.ok(result instanceof Map);
+  assert.equal(result.get(key).counts.chats,1);
+  for(const response of ['false', '123', '"unknown"', '{broken']) {
+    assert.equal(review.collectOriginalReferences({...next,chats:[{id:1,response}]}),null);
+  }
+});
 test('preview allows reviewed historical references but refuses incomplete scans and active originals',()=>{
   const references=review.collectOriginalReferences(input());
   const group={key:'opaque',kind:'original',status:'review',originalKey:key,original:{bytes:100},references:references.get(key)};
