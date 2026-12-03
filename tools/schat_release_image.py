@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import shutil
+import shlex
 import subprocess
 import time
 
@@ -103,12 +104,12 @@ function visit(file) {
  const stat=fs.lstatSync(file,{throwIfNoEntry:false});
  if(!stat)return;
  if(stat.isSymbolicLink()) {result[file]='link:'+crypto.createHash('sha256').update(fs.readlinkSync(file)).digest('hex');return;}
- if(stat.isDirectory()) {result[file]=['directory',stat.mode&511,stat.uid,stat.gid];for(const name of fs.readdirSync(file).sort())visit(file+'/'+name);return;}
+ if(stat.isDirectory()) {result[file]=['directory',stat.mode&4095,stat.uid,stat.gid];for(const name of fs.readdirSync(file).sort())visit(file+'/'+name);return;}
  if(!stat.isFile())throw Error('Unexpected program file type');
  const hash=crypto.createHash('sha256'),descriptor=fs.openSync(file,'r');
  try {let size;while((size=fs.readSync(descriptor,buffer,0,buffer.length,null))>0)hash.update(buffer.subarray(0,size));}
  finally {fs.closeSync(descriptor);}
- result[file]=[hash.digest('hex'),stat.mode&511,stat.uid,stat.gid];
+ result[file]=[hash.digest('hex'),stat.mode&4095,stat.uid,stat.gid];
 }
 roots.forEach(visit);process.stdout.write(JSON.stringify(result));
 """
@@ -120,8 +121,31 @@ def verify_container_code(driver,container,base_image):
     current=json.loads(driver.run('exec',container,'node','--max-old-space-size=64','-e',CODE_PROBE))
     baseline=json.loads(driver.run('run','--rm','--network','none','--read-only','--memory','128m',
         '--entrypoint','node',base_image,'--max-old-space-size=64','-e',CODE_PROBE))
-    changed=next((name for name in sorted(set(current)|set(baseline)) if current.get(name)!=baseline.get(name)),None)
-    if changed:raise ValueError('실행 컨테이너에 이미지와 다른 프로그램 파일이 있습니다. 기존 수정 보존을 위해 중단합니다: '+changed)
+    metadata={};permissions_changed=False
+    for name in sorted(set(current)|set(baseline)):
+        now=current.get(name);before=baseline.get(name)
+        structured=isinstance(now,list) and isinstance(before,list) and len(now)==len(before)==4
+        if now!=before and not (structured and now[0]==before[0]):
+            raise ValueError('실행 컨테이너에 이미지와 다른 프로그램 파일이 있습니다. 기존 수정 보존을 위해 중단합니다: '+name)
+        if structured:
+            metadata[name]=now[1:]
+            permissions_changed |= now[1:]!=before[1:]
+    return metadata,permissions_changed
+
+
+METADATA_APPLY='''const fs=require("fs"),p="/tmp/schat-code-metadata.json";
+for(const [file,[mode,uid,gid]] of Object.entries(JSON.parse(fs.readFileSync(p,"utf8")))){
+ const stat=fs.lstatSync(file);if(stat.isSymbolicLink())throw Error("Unexpected program link");
+ if(stat.uid!==uid||stat.gid!==gid)fs.chownSync(file,uid,gid);
+ if((fs.statSync(file).mode&4095)!==mode)fs.chmodSync(file,mode);
+}fs.unlinkSync(p);'''
+
+
+def metadata_steps(user):
+    if any(char.isspace() for char in user):raise ValueError('이미지 사용자 형식을 확인해 주세요.')
+    return (('USER root\n' if user else '')+
+        'COPY code-metadata.json /tmp/schat-code-metadata.json\nRUN node -e '+shlex.quote(METADATA_APPLY.replace('\n',' '))+'\n'+
+        ('USER '+user+'\n' if user else ''))
 
 
 def switch_args(prefix,service):
@@ -185,7 +209,7 @@ def inherit_previous_override(policy,driver):
     if value not in [persistent_value(previous,True),persistent_value(previous,False)]:
         raise ValueError('기존 추가 실행 설정이 관리 기록 이후 바뀌어 덮어쓰지 않았습니다.')
     current=driver.inspect('container',policy['container'])
-    if current['Image'] not in {previous['original_image'],previous['candidate_image']} or runtime_layout(current)!=previous['layout']:
+    if current['Image'] not in {previous['original_image'],previous['candidate_image'],previous.get('rollback_image')} or runtime_layout(current)!=previous['layout']:
         raise ValueError('이전 반영 이후 실행 상태가 바뀌어 추가 설정을 이어받지 않았습니다.')
     return {**policy,'inherited_override':value}
 
@@ -235,13 +259,14 @@ def prepare(release,driver,policy=POLICY):
     if not info['State']['Running'] or info['Image']!=policy['base_image']:raise ValueError('기존 이미지 또는 실행 상태가 달라졌습니다.')
     reject_code_mounts(info.get('Mounts',[]),[entry['path'] for entry in entries])
     print('프로그램 파일 확인 중입니다. DB·문서·설치 라이브러리는 비교하지 않습니다.',flush=True)
-    verify_container_code(driver,policy['container'],policy['base_image'])
+    code_metadata,permissions_changed=verify_container_code(driver,policy['container'],policy['base_image'])
     names=[entry['path'] for entry in entries]
     observed=json.loads(driver.run('exec','-i',policy['container'],'node','--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps(names)))
     if helper.runtime_state(entries,observed['hashes'])!='baseline':raise ValueError('기존 코드가 사전점검 기준과 다릅니다.')
     if shutil.disk_usage(release).free<512*1024*1024+sum(entry['bytes'] for entry in entries)*3:raise ValueError('이미지 준비용 여유 공간이 부족합니다.')
     base=driver.inspect('image',policy['base_image'])
     suffix=policy['manifest_sha'][:12];base_tag='schat-web-base:'+policy['base_image'].split(':')[1][:12]
+    if permissions_changed:base_tag='schat-web-base:'+fingerprint([policy['base_image'],code_metadata])[:12]
     new_tag='schat-web-release:'+suffix
     new_override=release/'compose.release.json';old_override=release/'compose.original.json'
     check_persistent({'policy':policy,'new_tag':new_tag,'base_tag':base_tag,'new_override':str(new_override)})
@@ -253,25 +278,39 @@ def prepare(release,driver,policy=POLICY):
     validate_layout(info,desired,base,policy['service'])
     uidgid=driver.run('exec',policy['container'],'node','-p',"process.getuid()+':'+process.getgid()").strip()
     if not all(value.isdigit() for value in uidgid.split(':')) or uidgid.count(':')!=1:raise ValueError('기존 파일 사용자 확인 실패')
-    write_private(release/'Dockerfile.release',f'FROM {base_tag}\nLABEL org.schat.manifest="{policy["manifest_sha"]}"\nCOPY --chown={uidgid} files/ /app/\n')
+    write_private(release/'code-metadata.json',json.dumps(code_metadata))
+    permission_steps=metadata_steps(base['Config'].get('User') or '')
+    write_private(release/'Dockerfile.release',f'FROM {base_tag}\nLABEL org.schat.manifest="{policy["manifest_sha"]}"\nCOPY --chown={uidgid} files/ /app/\n'+permission_steps)
     write_private(release/'Dockerfile.original',f'FROM {base_tag}\n')
-    write_private(release/'.dockerignore','*\n!files\n!files/**\n!Dockerfile.release\n!Dockerfile.original\n')
+    write_private(release/'.dockerignore','*\n!files\n!files/**\n!Dockerfile.release\n!Dockerfile.original\n!Dockerfile.metadata\n!code-metadata.json\n')
     # These are local image references, not copies of DB, documents or credentials.
-    driver.run('tag',policy['base_image'],base_tag)
+    if permissions_changed:
+        print('프로그램 내용은 같습니다. 현재 파일·폴더 권한을 원복 이미지에도 보존합니다.',flush=True)
+        source_tag='schat-web-source:'+policy['base_image'].split(':')[1][:12]
+        driver.run('tag',policy['base_image'],source_tag)
+        write_private(release/'Dockerfile.metadata',f'FROM {source_tag}\n'+permission_steps)
+        driver.run('build','--network=none','--pull=false','-t',base_tag,'-f',str(release/'Dockerfile.metadata'),str(release),timeout=600)
+        if verify_container_code(driver,policy['container'],base_tag)[1]:raise ValueError('기존 프로그램 권한 보존 확인 실패')
+    else:driver.run('tag',policy['base_image'],base_tag)
+    rollback_image=driver.inspect('image',base_tag)['Id']
     print('코드·화면 복사만으로 새 웹 이미지를 준비합니다.',flush=True)
     # Use the same Compose build metadata on initial and later rebuilds.
-    # The Dockerfile has no RUN/install steps and reuses a local base image.
+    # Only local copies and permission restoration run; no install/compile step.
     driver.run(*prefix,'build',policy['service'],timeout=600)
     candidate=driver.inspect('image',new_tag)
     actual=json.loads(driver.run('run','--rm','-i','--network','none','--read-only','--memory','128m','--entrypoint','node',new_tag,'--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps(names)))
     if any(actual['hashes'].get(entry['path'])!=entry['new'] for entry in entries):raise ValueError('새 이미지의 코드/화면 확인값이 맞지 않습니다.')
+    snapshot=json.loads(driver.run('run','--rm','--network','none','--read-only','--memory','128m','--entrypoint','node',new_tag,'--max-old-space-size=64','-e',CODE_PROBE))
+    if any(not isinstance(snapshot.get(name),list) or snapshot[name][1:]!=value for name,value in code_metadata.items()):
+        raise ValueError('새 이미지의 기존 프로그램 권한 보존 확인 실패')
     parse="const fs=require('fs'),vm=require('vm'),Module=require('module');for(const name of JSON.parse(process.argv[1]))new vm.Script(Module.wrap(fs.readFileSync('/app/'+name,'utf8')),{filename:name});"
     code=[entry['path'] for entry in entries if not entry['path'].startswith('server/public/')]
     driver.run('run','--rm','--network','none','--read-only','--memory','128m','--entrypoint','node',new_tag,'--max-old-space-size=64','-e',parse,json.dumps(code))
     latest=driver.inspect('container',policy['container'])
     if latest['Id']!=info['Id'] or latest['Image']!=info['Image'] or not latest['State']['Running']:raise ValueError('준비 중 기존 서비스가 바뀌어 교체를 보류합니다.')
     state={'policy':policy,'original_container':info['Id'],'original_image':info['Image'],'candidate_image':candidate['Id'],
-        'new_tag':new_tag,'base_tag':base_tag,'layout':runtime_layout(info),'new_override':str(new_override),'old_override':str(old_override)}
+        'new_tag':new_tag,'base_tag':base_tag,'rollback_image':rollback_image,'code_metadata':code_metadata,
+        'layout':runtime_layout(info),'new_override':str(new_override),'old_override':str(old_override)}
     write_private(release/'image-release-state.json',json.dumps(state,ensure_ascii=False,indent=2))
     print('새 이미지 준비·전체 파일 확인·Node 문법 검사 완료.')
     print('기존 웹 서비스는 계속 실행 중이며 DB/문서/비밀번호를 복사하거나 변경하지 않았습니다.')
@@ -302,18 +341,19 @@ def restore(release,driver,state,policy):
     except subprocess.CalledProcessError:
         if driver.run('ps','-a','--filter','name=^/'+policy['container']+'$','--format','{{.ID}}').strip():raise
         current=None
-    if current and current['Image'] not in {state['original_image'],state['candidate_image']}:raise ValueError('다른 이미지가 실행 중이므로 자동 변경하지 않습니다.')
+    rollback_image=state.get('rollback_image',state['original_image'])
+    if current and current['Image'] not in {state['original_image'],state['candidate_image'],rollback_image}:raise ValueError('다른 이미지가 실행 중이므로 자동 변경하지 않습니다.')
     prefix=compose_args(policy,state['old_override'])
     config=json.loads(driver.run(*prefix,'config','--format','json'))
     validate_image(config,policy['service'],state['base_tag'])
-    base=driver.inspect('image',state['original_image'])
-    if driver.inspect('image',state['base_tag'])['Id']!=state['original_image']:raise ValueError('기존 이미지 태그가 바뀌었습니다.')
+    base=driver.inspect('image',rollback_image)
+    if driver.inspect('image',state['base_tag'])['Id']!=rollback_image:raise ValueError('기존 이미지 태그가 바뀌었습니다.')
     if configured_layout(config,base,policy['service'])!=state['layout']:raise ValueError('기존 실행 설정이 달라져 되돌리기를 보류합니다.')
     prefix=compose_args(policy,install_persistent(state,False))
     driver.run(*switch_args(prefix,policy['service']))
     live(driver,policy['container'])
     restored=driver.inspect('container',policy['container'])
-    if restored['Image']!=state['original_image'] or runtime_layout(restored)!=state['layout']:raise ValueError('기존 이미지/저장 연결 복귀 확인 실패')
+    if restored['Image']!=rollback_image or runtime_layout(restored)!=state['layout']:raise ValueError('기존 이미지/저장 연결 복귀 확인 실패')
     print('기존 웹 이미지로 복귀했습니다. DB/직원 기록은 복원하거나 삭제하지 않았습니다.')
 
 
@@ -324,7 +364,8 @@ def activate(release,driver,approved=False,policy=POLICY):
     if current['Id']!=state['original_container'] or current['Image']!=state['original_image']:raise ValueError('준비 이후 기존 컨테이너가 달라졌습니다.')
     if runtime_layout(current)!=state['layout']:raise ValueError('준비 이후 실행 설정이 달라졌습니다.')
     print('웹 교체 전 프로그램 파일을 다시 확인합니다.',flush=True)
-    verify_container_code(driver,policy['container'],state['original_image'])
+    if verify_container_code(driver,policy['container'],state['original_image'])[0]!=state.get('code_metadata'):
+        raise ValueError('준비 이후 프로그램 권한이 바뀌어 교체를 보류합니다.')
     original=json.loads(driver.run('exec','-i',policy['container'],'node','--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps([entry['path'] for entry in entries])))
     if helper.runtime_state(entries,original['hashes'])!='baseline':raise ValueError('준비 이후 기존 코드가 바뀌었습니다.')
     prefix=compose_args(policy,state['new_override'])

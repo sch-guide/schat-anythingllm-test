@@ -113,6 +113,28 @@ class ImageReleaseTests(unittest.TestCase):
         self.assertIn('--network',driver.calls[1])
         with self.assertRaises(ValueError):module.verify_container_code(Driver(True),'web','sha256:base')
 
+    def test_same_program_with_permission_drift_returns_metadata_to_preserve(self):
+        current={'/app/collector/processSingleFile':['directory',0o750,1000,1000],
+            '/app/server/utils/example.js':['same-content',0o640,1000,1000]}
+        baseline={'/app/collector/processSingleFile':['directory',0o755,0,0],
+            '/app/server/utils/example.js':['same-content',0o644,0,0]}
+        class Driver:
+            def run(self,*args,**kwargs):return json.dumps(current if args[0]=='exec' else baseline)
+        metadata,changed=module.verify_container_code(Driver(),'web','sha256:base')
+        self.assertTrue(changed)
+        self.assertEqual(metadata['/app/collector/processSingleFile'],[0o750,1000,1000])
+        self.assertEqual(metadata['/app/server/utils/example.js'],[0o640,1000,1000])
+        current['/app/server/utils/example.js'][0]='different-content'
+        with self.assertRaises(ValueError):module.verify_container_code(Driver(),'web','sha256:base')
+
+    def test_metadata_restore_keeps_the_original_image_user_and_valid_dockerfile_lines(self):
+        steps=module.metadata_steps('1000:1000')
+        self.assertTrue(steps.startswith('USER root\n'))
+        self.assertTrue(steps.endswith('USER 1000:1000\n'))
+        self.assertTrue(all(line.startswith(('USER ','COPY ','RUN ')) for line in steps.splitlines()))
+        self.assertNotIn('USER ',module.metadata_steps(''))
+        with self.assertRaises(ValueError):module.metadata_steps('user\nRUN injected')
+
     def test_switch_command_is_web_only_and_does_not_build_or_pull(self):
         command=module.switch_args(['compose','-p','test'],'schat-web')
         self.assertEqual(command[-1],'schat-web')

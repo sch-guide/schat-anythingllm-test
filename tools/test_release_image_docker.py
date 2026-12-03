@@ -98,7 +98,26 @@ def main():
         assert driver.inspect('container',container)['Image']==next_state['candidate_image']
         release_tool.restore(next_release,driver,next_state,next_policy)
         assert driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/storage/sentinel.txt','utf8')").strip()=='synthetic-record'
-        result={'passed':True,'targeted_program_check_verified':True,'prepare_kept_old_container':True,'activate_verified':True,'default_compose_kept_release':True,'rollback_verified':True,'failed_activation_recovered':True,'next_release_verified':True,'synthetic_storage_preserved':True}
+        # Simulate the reported folder-permission drift without changing code.
+        directory='/app/collector/processSingleFile'
+        driver.run('exec',container,'node','-e',"const f=require('fs'),p=process.argv[1];f.chownSync(p,1000,1000);f.chmodSync(p,0o750)",directory)
+        permission_release=folder/'permission-release';permission_release.mkdir()
+        shutil.copytree(candidate/'files',permission_release/'files')
+        shutil.copyfile(candidate/'schat_release_preflight.py',permission_release/'schat_release_preflight.py')
+        (permission_release/'manifest.json').write_text(json.dumps({'fixture':project+'-permissions','files':entries}),encoding='utf-8')
+        permission_policy={**policy,'manifest_sha':hashlib.sha256((permission_release/'manifest.json').read_bytes()).hexdigest()}
+        permission_policy=release_tool.inherit_previous_override(permission_policy,driver)
+        permission_state=release_tool.prepare(permission_release,driver,permission_policy)
+        assert permission_state['rollback_image']!=info['Image']
+        release_tool.activate(permission_release,driver,True,permission_policy)
+        permission_probe="const s=require('fs').statSync(process.argv[1]);console.log(JSON.stringify([s.mode&4095,s.uid,s.gid]))"
+        assert json.loads(driver.run('exec',container,'node','-e',permission_probe,directory))==[0o750,1000,1000]
+        release_tool.restore(permission_release,driver,permission_state,permission_policy)
+        assert driver.inspect('container',container)['Image']==permission_state['rollback_image']
+        assert json.loads(driver.run('exec',container,'node','-e',permission_probe,directory))==[0o750,1000,1000]
+        assert 'old' in driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/utils/release-marker.js','utf8')")
+        assert driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/storage/sentinel.txt','utf8')").strip()=='synthetic-record'
+        result={'passed':True,'permission_drift_preserved_after_update_and_rollback':True,'targeted_program_check_verified':True,'prepare_kept_old_container':True,'activate_verified':True,'default_compose_kept_release':True,'rollback_verified':True,'failed_activation_recovered':True,'next_release_verified':True,'synthetic_storage_preserved':True}
         (folder/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         print(json.dumps(result))
         print('시험 폴더:',folder)
