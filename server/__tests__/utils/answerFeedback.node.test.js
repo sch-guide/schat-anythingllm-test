@@ -33,8 +33,8 @@ function setup(t) {
   t.after(() => sqlite.close());
   sqlite.exec(`CREATE TABLE workspace_chats(id INTEGER PRIMARY KEY, workspaceId INTEGER, user_id INTEGER, prompt TEXT, response TEXT, feedbackScore BOOLEAN);
     CREATE TABLE schat_user_notifications(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, report_id INTEGER, kind TEXT NOT NULL, message TEXT NOT NULL, read_at DATETIME, createdAt DATETIME NOT NULL);
-    CREATE TABLE users(id INTEGER PRIMARY KEY, department_id INTEGER); CREATE TABLE schat_departments(id INTEGER PRIMARY KEY, name TEXT);
-    INSERT INTO users VALUES(7,1),(8,1); INSERT INTO schat_departments VALUES(1,'시험부서');
+    CREATE TABLE users(id INTEGER PRIMARY KEY, department_id INTEGER, role TEXT DEFAULT 'default', suspended INTEGER DEFAULT 0); CREATE TABLE schat_departments(id INTEGER PRIMARY KEY, name TEXT);
+    INSERT INTO users(id,department_id) VALUES(7,1),(8,1); INSERT INTO schat_departments VALUES(1,'시험부서');
     INSERT INTO workspace_chats VALUES(11,2,7,'가짜 질문','{"text":"전체 답변","sources":[{"title":"합성 지침","page":3}]}',1);`);
   const before = sqlite
     .prepare(
@@ -212,4 +212,62 @@ test("처음 처리 완료할 때만 👎를 보낸 직원에게 처리 결과 �
   const last = sqlite.prepare("SELECT * FROM schat_user_notifications ORDER BY id DESC").get();
   assert.equal(api.presentFeedbackNotification(last).report.resolution, "보내 주신 의견을 확인하고 답변을 수정했습니다.");
   await assert.rejects(store.resolve(999), { code: "NOT_FOUND" });
+});
+
+function addTestAdmins(sqlite) {
+  sqlite.exec("INSERT INTO users(id,department_id,role,suspended) VALUES (1,1,'admin',0),(2,1,'admin',0),(3,1,'admin',1)");
+}
+function adminFeedbackNotices(sqlite) {
+  return sqlite.prepare("SELECT * FROM schat_user_notifications WHERE kind='admin_new_answer_feedback' ORDER BY id").all();
+}
+test("새 싫어요는 활성 관리자 모두에게 알리고 질문·메모를 알림에 복사하지 않는다",async t=>{
+  const {sqlite,store}=setup(t);addTestAdmins(sqlite);
+  await store.save(7,2,11,{feedback:false,reason:'not_found',memo:'비공개 합성 메모'});
+  const notices=adminFeedbackNotices(sqlite);
+  assert.deepEqual(notices.map(n=>n.user_id),[1,2]);
+  assert.ok(notices.every(n=>n.report_id===null));
+  assert.ok(notices.every(n=>n.message==='새 답변 평가가 접수되었습니다 (원하는 내용을 못 찾음).'));
+  assert.doesNotMatch(JSON.stringify(notices),/가짜 질문|비공개 합성 메모/);
+});
+test("열린 같은 평가는 다시 저장해도 중복 알림을 만들지 않고 완료 후 재제출은 다시 알린다",async t=>{
+  const {sqlite,store}=setup(t);addTestAdmins(sqlite);
+  await store.save(7,2,11,{feedback:false,reason:'wrong'});
+  await store.save(7,2,11,{feedback:false,reason:'not_found',memo:'내용 수정'});
+  assert.equal(adminFeedbackNotices(sqlite).length,2);
+  const id=sqlite.prepare('SELECT id FROM schat_answer_feedback').get().id;
+  await store.resolve(id);
+  await store.save(7,2,11,{feedback:false,reason:'not_found'});
+  assert.equal(adminFeedbackNotices(sqlite).length,4);
+});
+test("좋아요·취소에는 알리지 않고 다시 새 싫어요를 제출하면 알린다",async t=>{
+  const {sqlite,store}=setup(t);addTestAdmins(sqlite);
+  await store.save(7,2,11,{feedback:true});
+  await store.save(7,2,11,{feedback:null});
+  assert.equal(adminFeedbackNotices(sqlite).length,0);
+  await store.save(7,2,11,{feedback:false,reason:'wrong'});
+  await store.save(7,2,11,{feedback:true});
+  await store.save(7,2,11,{feedback:null});
+  assert.equal(adminFeedbackNotices(sqlite).length,2);
+  await store.save(7,2,11,{feedback:false,reason:'wrong'});
+  assert.equal(adminFeedbackNotices(sqlite).length,4);
+});
+test("관리자가 본인 답변을 평가하면 본인과 정지 관리자는 제외한다",async t=>{
+  const {sqlite,store}=setup(t);addTestAdmins(sqlite);
+  sqlite.exec("UPDATE users SET role='admin' WHERE id=7");
+  await store.save(7,2,11,{feedback:false,reason:'wrong'});
+  assert.deepEqual(adminFeedbackNotices(sqlite).map(n=>n.user_id),[1,2]);
+});
+test("권한 없는 평가와 입력 오류는 관리자 알림도 만들지 않는다",async t=>{
+  const {sqlite,store}=setup(t);addTestAdmins(sqlite);
+  await assert.rejects(store.save(8,2,11,{feedback:false,reason:'wrong'}),{code:'NOT_FOUND'});
+  await assert.rejects(store.save(7,2,11,{feedback:false}),{code:'INVALID_FEEDBACK'});
+  assert.equal(adminFeedbackNotices(sqlite).length,0);
+});
+test("알림 저장 실패는 평가와 점수 변경도 함께 되돌려 조용히 알림을 누락하지 않는다",async t=>{
+  const {sqlite,store}=setup(t);addTestAdmins(sqlite);
+  sqlite.exec("CREATE TRIGGER fail_notice BEFORE INSERT ON schat_user_notifications WHEN NEW.kind='admin_new_answer_feedback' BEGIN SELECT RAISE(ABORT,'synthetic notification failure'); END");
+  await assert.rejects(store.save(7,2,11,{feedback:false,reason:'wrong'}));
+  assert.equal(sqlite.prepare('SELECT COUNT(*) n FROM schat_answer_feedback').get().n,0);
+  assert.equal(sqlite.prepare('SELECT feedbackScore FROM workspace_chats WHERE id=11').get().feedbackScore,1);
+  assert.equal(adminFeedbackNotices(sqlite).length,0);
 });

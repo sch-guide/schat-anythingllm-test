@@ -11,8 +11,10 @@ const chromaSource = fs.readFileSync(
 
 test("Chroma의 동일 collection 문서를 BM25 보완에 사용한다", () => {
   assert.match(chromaSource, /require\("\.\/schatBm25"\)/);
-  assert.match(chromaSource, /collection\.get\(/);
-  assert.match(chromaSource, /rankByBm25\(queryText, corpusDocuments\)/);
+  const cacheSource = fs.readFileSync(path.join(ROOT,'server/utils/vectorDbProviders/chroma/searchCache.js'),'utf8');
+  assert.match(chromaSource, /searchCache\.loadCorpus\(collection, namespace\)/);
+  assert.match(cacheSource, /collection\.get\(\{ include: \["documents", "metadatas"\] \}\)/);
+  assert.match(chromaSource, /rankByBm25\(queryText, corpusDocuments, \{ synonymGroups \}\)/);
 });
 
 test("Chroma 검색 결과를 Gemini 우선 BM25 보완 순위로 결합한다", () => {

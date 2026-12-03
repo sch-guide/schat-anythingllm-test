@@ -28,7 +28,7 @@ function resolveAlias(request) {
   );
 }
 
-async function renderWorkspaceDirectory() {
+async function renderWorkspaceDirectory({spreadsheet=false}={}) {
   const outputDirectory = await mkdtemp(
     path.join(tmpdir(), "schat-workspace-directory-")
   );
@@ -63,6 +63,7 @@ async function renderWorkspaceDirectory() {
       pinnedWorkspaces: [],
       watched: false,
     }));
+    if (${Boolean(spreadsheet)}) items.push({id:"excel-1",name:"excel.json",title:"합성목록.xlsx",url:"file:///synthetic/합성목록.xlsx",pinnedWorkspaces:[],watched:false});
     export function renderFixture() {
       return renderToStaticMarkup(
         React.createElement(I18nextProvider, { i18n },
@@ -133,4 +134,14 @@ test("original PDF row keeps selection and narrow-width layout", async () => {
   assert.match(html, /aria-label="병원지침\.pdf 전체 선택"/);
   assert.match(html, /min-w-0/);
   assert.match(html, /w-full/);
+});
+
+test("registered PDF has an individual delete control", async () => {
+  const html = await renderWorkspaceDirectory();
+  assert.match(html, /aria-label="병원지침\.pdf 등록 목록에서 삭제"/);
+});
+
+test("spreadsheet delete action is a labelled button",async()=>{
+  const html=await renderWorkspaceDirectory({spreadsheet:true});
+  assert.match(html,/<button[^>]*aria-label="합성목록\.xlsx 등록 목록에서 삭제"/);
 });

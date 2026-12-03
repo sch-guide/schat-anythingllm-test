@@ -56,8 +56,8 @@ function registrationDependencies({ references = [], calls = [] } = {}) {
   return {
     uuid: { v4: () => 'synthetic-id' },
     '../utils/prisma': { workspace_documents: {
-      findMany: async ({ where }) => references.filter(doc => doc.docpath === where.docpath),
-      create: async ({ data }) => { calls.push(['save', data.docpath]); return data; },
+      findMany: async ({ where }) => references.filter(doc => where.docpath ? doc.docpath === where.docpath : doc.workspaceId === where.workspaceId),
+      create: async ({ data }) => { calls.push(['save', data.docpath]); references.push(data); return data; },
     } },
     '../utils/helpers': { getVectorDbClass: () => ({ addDocumentToNamespace: async (_slug, _data, docpath) => { calls.push(['embed', docpath]); return { vectorized: true }; } }) },
     '../utils/files': { fileData: async docpath => { calls.push(['read', docpath]); return { title: 'synthetic', pageContent: 'synthetic' }; } },
@@ -82,6 +82,48 @@ test('새 문서 읽기 검색 저장 DB 저장은 동일한 상대경로를 사
   await Document.addDocuments({ id: 1, slug: 'test' }, ['./folder\\new.json']);
   assert.deepEqual(calls, [['read', 'folder/new.json'], ['embed', 'folder/new.json'], ['save', 'folder/new.json']]);
 });
+
+test('이미 등록된 같은 경로는 다시 임베딩하거나 저장하지 않는다', async () => {
+  const calls=[];
+  const {Document}=load('models/documents.js',registrationDependencies({references:[active],calls}));
+  await Document.addDocuments({id:1,slug:'test'},['folder/new.json']);
+  assert.deepEqual(calls,[]);
+});
+
+test('한 요청에서 같은 경로의 다른 표기를 두 번 등록하지 않는다', async () => {
+  const calls=[];
+  const {Document}=load('models/documents.js',registrationDependencies({calls}));
+  await Document.addDocuments({id:1,slug:'test'},['folder/new.json','./folder\\new.json']);
+  assert.equal(calls.filter(([action])=>action==='embed').length,1);
+});
+
+test('같은 문서 이름의 별도 업로드는 막고 같은 PDF의 다른 쪽은 허용한다', async () => {
+  for(const documentId of ['original','duplicate']) {
+    const calls=[];
+    const existing={...active,metadata:JSON.stringify({title:'GUIDE.pdf',document_id:'original'})};
+    const deps=registrationDependencies({references:[existing],calls});
+    deps['../utils/files']={fileData:async()=>({title:'guide.pdf',document_id:documentId,page:2,pageContent:'synthetic'})};
+    const {Document}=load('models/documents.js',deps);
+    const result=await Document.addDocuments({id:1,slug:'test'},['folder/page2.json']);
+    assert.equal(calls.some(([action])=>action==='embed'),documentId==='original');
+    if(documentId==='duplicate')assert.equal(result.failedToEmbed.length,1);
+  }
+});
+
+test('이미 중복된 같은 경로도 선택한 작업공간의 활성 등록만 모두 삭제한다',async()=>{
+  const rows=[active,{...active,id:3,docId:'second'}, {...active,id:4,workspaceId:2},archived];
+  const deleted=[],vectors=[];
+  const {Document}=load('models/documents.js',{
+    '../utils/prisma':{workspace_documents:{
+      findFirst:async()=>rows[0],findMany:async({where})=>rows.filter(row=>row.workspaceId===where.workspaceId&&row.docpath===where.docpath),
+      delete:async({where})=>deleted.push(where.id),
+    },document_vectors:{deleteMany:async()=>{}}},
+    '../utils/helpers':{getVectorDbClass:()=>({deleteDocumentFromNamespace:async(_slug,id)=>vectors.push(id)})},
+    './eventLogs':{EventLogs:{logEvent:async()=>{}}},
+  });
+  await Document.removeDocuments({id:1,slug:'test'},['folder/new.json']);
+  assert.deepEqual(deleted,[2,3]);assert.equal(vectors.length,2);
+});
 test('상위 이동 절대경로 특수 경로는 문서 등록 전에 거절한다', async () => {
   for (const unsafe of ['../folder/old.json', 'folder/../old.json', '/folder/old.json', 'C:\\folder\\old.json', '\\\\server\\folder\\old.json', 'folder/file.json:stream', 'folder/\u0000old.json']) {
     const calls = [];
@@ -93,7 +135,7 @@ test('상위 이동 절대경로 특수 경로는 문서 등록 전에 거절한
 test('보관 문서의 일반 수정과 삭제는 원본 연결을 보존한다', async () => {
   const mutations = [];
   const { Document } = load('models/documents.js', {
-    '../utils/prisma': { workspace_documents: { findFirst: async () => archived, update: async () => { mutations.push('update'); return archived; }, delete: async () => mutations.push('delete') }, document_vectors: { deleteMany: async () => mutations.push('vectors') } },
+    '../utils/prisma': { workspace_documents: { findFirst: async () => archived, findMany:async()=>[archived], update: async () => { mutations.push('update'); return archived; }, delete: async () => mutations.push('delete') }, document_vectors: { deleteMany: async () => mutations.push('vectors') } },
     '../utils/helpers': { getVectorDbClass: () => ({ deleteDocumentFromNamespace: async () => mutations.push('namespace') }) },
     './eventLogs': { EventLogs: { logEvent: async () => {} } },
   });

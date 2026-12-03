@@ -19,7 +19,8 @@ test("로그인 화면은 병원 직원 전용 안내를 표시한다", () => {
   const login = read("frontend/src/components/Modals/Password/index.jsx");
   assert.match(login, /순천향대학교 부속 천안병원/);
   assert.match(login, /직원 전용/);
-  assert.match(login, /병원 실무지침 AI/);
+  assert.match(login, /brand\.subtitle/);
+  assert.match(read('frontend/src/utils/schatBrand.js'), /subtitle: "병원 실무지침 AI"/);
 });
 
 test("알림 기본 이름에 원래 제품명을 노출하지 않는다", () => {

@@ -2,7 +2,7 @@ import UploadFile from "../UploadFile";
 import PreLoader from "@/components/Preloader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FilePdf, MagnifyingGlass } from "@phosphor-icons/react";
+import { FilePdf, MagnifyingGlass, Trash } from "@phosphor-icons/react";
 import Workspace from "@/models/workspace";
 import SchatAdmin from "@/models/schatAdmin";
 import useUser from "@/hooks/useUser";
@@ -214,13 +214,16 @@ export default function Directory({
               원본 보기
             </button>
           )}
-          {removal.deletable && (
+          {isAdmin && !current && (
             <button
               type="button"
+              disabled={!removal.deletable}
+              aria-label={`${doc.title} 파일 삭제`}
+              title={removal.deletable ? "사용하지 않는 파일 삭제" : removal.reason}
               onClick={() => setDeleting(doc)}
-              className="rounded border border-red-400 px-1.5 py-0.5 text-[10px] font-medium text-red-500 hover:bg-red-500/10"
+              className="flex items-center gap-1 rounded border border-red-400 px-1.5 py-0.5 text-[10px] font-medium text-red-500 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
             >
-              삭제
+              <Trash size={14} />파일 삭제
             </button>
           )}
         </div>
@@ -251,6 +254,12 @@ export default function Directory({
             />
           </div>
         </div>
+        {isAdmin && (
+          <div className="flex w-[560px] items-center justify-between gap-2 px-2 text-[11px] text-theme-text-secondary">
+            <p>사용 중인 문서는 오른쪽에서 먼저 삭제해 주세요.</p>
+            <button type="button" onClick={() => loadSafety(true)} className="shrink-0 underline">삭제 가능 여부 다시 확인</button>
+          </div>
+        )}
 
         <div
           className="relative w-[560px] h-[310px] bg-theme-settings-input-bg rounded-2xl overflow-hidden border border-theme-modal-border"

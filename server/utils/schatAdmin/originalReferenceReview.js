@@ -22,7 +22,11 @@ function collectOriginalReferences(input) {
   }
   try {
     for(const chat of input.chats) {
+      // Pending/cancelled answers legitimately have no response or references.
+      // A nonempty malformed response must still block deletion.
+      if(chat.response == null || (typeof chat.response==='string' && !chat.response.trim())) continue;
       const response=JSON.parse(chat.response);
+      if(response===null) continue;
       if(!response || typeof response!=='object') return null;
       for(const id of documentIds(response)) add(id,'chats',chat.id);
     }

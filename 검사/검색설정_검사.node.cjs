@@ -38,10 +38,10 @@ test("문서 검색 벡터 저장소는 ChromaDB로 고정한다", () => {
 test("답변 생성은 기존 Gemini 키를 Gemini LLM provider에 전달한다", () => {
   const compose = read("docker/docker-compose.yml");
   assert.match(compose, /LLM_PROVIDER:\s*gemini/);
-  assert.match(compose, /GEMINI_LLM_MODEL_PREF:\s*gemini-3\.8-flash/);
+  assert.match(compose, /GEMINI_LLM_MODEL_PREF:\s*"\$\{GEMINI_LLM_MODEL_PREF:-gemini-3\.8-flash\}"/);
   assert.match(
     compose,
-    /GEMINI_API_KEY:\s*\$\{GEMINI_EMBEDDING_API_KEY\}/
+    /GEMINI_API_KEY:\s*"\$\{GEMINI_API_KEY:-\$\{GEMINI_EMBEDDING_API_KEY\}\}"/
   );
 });
 

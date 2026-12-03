@@ -4,10 +4,11 @@ import {
   getFileExtension,
   middleTruncate,
 } from "@/utils/directories";
-import { ArrowUUpLeft, Eye, File, PushPin } from "@phosphor-icons/react";
+import { Trash, Eye, File, PushPin } from "@phosphor-icons/react";
 import Workspace from "@/models/workspace";
 import showToast from "@/utils/toast";
 import System from "@/models/system";
+import { removeWorkspaceDocuments } from "../removeDocument";
 
 export default function WorkspaceFileRow({
   item,
@@ -25,21 +26,27 @@ export default function WorkspaceFileRow({
 }) {
   const onRemoveClick = async (e) => {
     e.stopPropagation();
-    setLoading(true);
-
     try {
-      setLoadingMessage("문서를 등록 목록에서 빼는 중입니다...");
-      await Workspace.modifyEmbeddings(workspace.slug, {
-        adds: [],
-        deletes: [`${folderName}/${item.name}`],
+      const removed = await removeWorkspaceDocuments({
+        slug: workspace.slug,
+        title: item.title,
+        paths: [`${folderName}/${item.name}`],
+        confirm: message => window.confirm(message),
+        modify: (...args) => {
+          setLoading(true);
+          setLoadingMessage("문서를 등록 목록에서 빼는 중입니다...");
+          return Workspace.modifyEmbeddings(...args);
+        },
+        reload: fetchKeys,
       });
-      await fetchKeys(true);
+      if (removed) setSelectedItems({});
     } catch (error) {
-      console.error("Failed to remove document:", error);
+      showToast(error.message, "error");
+      await fetchKeys(true);
+    } finally {
+      setLoadingMessage("");
+      setLoading(false);
     }
-    setSelectedItems({});
-    setLoadingMessage("");
-    setLoading(false);
   };
 
   function toggleRowSelection(e) {
@@ -254,15 +261,12 @@ const WatchForChanges = memo(({ workspace, docPath, item }) => {
   );
 });
 
-const RemoveItemFromWorkspace = ({ item: _item, onClick }) => {
+const RemoveItemFromWorkspace = ({ item, onClick }) => {
   return (
-    <div>
-      <ArrowUUpLeft
-        data-tooltip-id="remove-document"
-        data-tooltip-content="등록 목록에서 빼기"
-        onClick={onClick}
-        className="text-base font-bold w-4 h-4 ml-2 flex-shrink-0 cursor-pointer"
-      />
-    </div>
+    <button type="button" onClick={onClick} aria-label={`${item.title} 등록 목록에서 삭제`}
+      title="등록 목록에서 삭제 (원본 파일은 유지)"
+      className="ml-2 rounded p-1 text-red-500 hover:bg-red-500/10">
+      <Trash className="h-4 w-4 shrink-0" />
+    </button>
   );
 };

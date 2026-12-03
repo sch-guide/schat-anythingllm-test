@@ -15,7 +15,7 @@ function fixture() {
     assert.equal(cache.put({workspaceId:1,question:'during',generation:cache.generation(1),value:{answer:'unsafe'}}),false);
     if(state.fail)throw new Error('synthetic mutation failure');
   }
-  const deps={uuid:{v4:()=> 'fake-id'},'../utils/prisma':{workspace_documents:{findMany:async()=>[],findFirst:async()=>row,
+  const deps={uuid:{v4:()=> 'fake-id'},'../utils/prisma':{workspace_documents:{findMany:async()=>state.removing?[row]:[],findFirst:async()=>row,
     create:async()=>{during();return row;},update:async()=>{during();return row;},
     delete:async()=>during(),deleteMany:async()=>during(),updateMany:async()=>during()},
     document_vectors:{deleteMany:async()=>{}},workspaces:{delete:async()=>during()}},
@@ -46,7 +46,7 @@ function fixture() {
 }
 test('registration, removal, pin update, bulk document changes and workspace deletion block old answers throughout the mutation',async()=>{
   const actions=[f=>f.Document.addDocuments({id:1,slug:'synthetic'},['folder/synthetic.json']),
-    f=>f.Document.removeDocuments({id:1,slug:'synthetic'},['folder/synthetic.json']),
+    f=>{f.state.removing=true;return f.Document.removeDocuments({id:1,slug:'synthetic'},['folder/synthetic.json']);},
     f=>f.Document.update(4,{pinned:true}),f=>f.Document.delete({workspaceId:1}),
     f=>f.Document._updateAll({workspaceId:1},{pinned:false}),f=>f.Workspace.delete({id:1})];
   for(const action of actions) {

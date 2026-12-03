@@ -21,3 +21,14 @@ collector/storage/document-updates/
 server/storage/original-spreadsheets/
 # 지침서 원본 보기 자료(관리자 업로드 PDF와 쪽 글자). 운영 자료라 Git에 올리지 않음.
 server/storage/guideline-library/
+
+# 직원 질문·답변 원본 CSV는 로컬 분석용으로만 보관한다.
+**/reports/chats.csv
+
+# 서버에서 받은 지침 글자 원본과 압축 파일은 로컬 분석 전용이다.
+**/reports/guidelines/
+schat-documents.tar.gz
+# PC 전용 검색 시험 자료·검색 결과·서버 검색 저장소 내보내기
+reports/search-test/
+schat-search-export*.tar.gz
+schat-search-export*.tar

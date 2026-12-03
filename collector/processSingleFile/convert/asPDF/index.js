@@ -30,6 +30,7 @@ async function asPdf({
     directoryLayout: require("./directoryText").isDirectoryDocument(
       metadata.title || filename
     ),
+    tableLayout: require('./tableText').needsTableLayout(metadata.title || filename),
   });
 
   console.log(`-- Working ${filename} --`);

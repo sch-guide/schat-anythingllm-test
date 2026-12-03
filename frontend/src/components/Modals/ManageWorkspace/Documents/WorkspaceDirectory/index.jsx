@@ -29,6 +29,8 @@ import { middleTruncate } from "@/utils/directories";
 import { useEmbeddingProgress } from "@/EmbeddingProgressContext";
 import { STATUS_TEXT, groupEmbeddingProgress } from "../uploadStatus";
 import OriginalPdfModal from "../OriginalPdfModal";
+import showToast from "@/utils/toast";
+import { removeWorkspaceDocuments } from "./removeDocument";
 import {
   buildOriginalDocumentRows,
   workspaceDocumentSummary,
@@ -111,9 +113,31 @@ function WorkspaceDirectory({
     );
   };
 
+  const removePaths = async (paths, title) => {
+    try {
+      const removed = await removeWorkspaceDocuments({
+        slug: workspace.slug,
+        paths,
+        title,
+        confirm: (message) => window.confirm(message),
+        modify: async (...args) => {
+          setLoading(true);
+          setLoadingMessage("문서를 등록 목록에서 삭제하는 중입니다...");
+          return Workspace.modifyEmbeddings(...args);
+        },
+        reload: fetchKeys,
+      });
+      if (removed) setSelectedItems({});
+    } catch (error) {
+      showToast(error.message, "error");
+      await fetchKeys(true);
+    } finally {
+      setLoadingMessage("");
+      setLoading(false);
+    }
+  };
+
   const removeSelectedItems = async () => {
-    setLoading(true);
-    setLoadingMessage("선택한 문서를 등록 목록에서 빼는 중입니다...");
 
     const itemsToRemove = Object.keys(selectedItems).map((itemId) => {
       const folder = files.items.find((f) =>
@@ -123,19 +147,7 @@ function WorkspaceDirectory({
       return `${folder.name}/${item.name}`;
     });
 
-    try {
-      await Workspace.modifyEmbeddings(workspace.slug, {
-        adds: [],
-        deletes: itemsToRemove,
-      });
-      await fetchKeys(true);
-      setSelectedItems({});
-    } catch (error) {
-      console.error("Failed to remove documents:", error);
-    }
-
-    setLoadingMessage("");
-    setLoading(false);
+    await removePaths(itemsToRemove, "선택한 문서");
   };
 
   const handleSaveChanges = (e) => {
@@ -300,6 +312,10 @@ function WorkspaceDirectory({
                           )
                         }
                         onView={setViewing}
+                        onRemove={(document) => removePaths(
+                          document.entries.map(({ item, folderName }) => `${folderName}/${item.name}`),
+                          document.title
+                        )}
                       />
                     ) : (
                       <WorkspaceFileRow

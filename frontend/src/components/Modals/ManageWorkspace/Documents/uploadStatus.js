@@ -38,6 +38,8 @@ export function uploadFailureReason(raw = "") {
 }
 
 export function uploadFailureText(raw = "") {
+  if (/DUPLICATE_DOCUMENT|같은 (?:이름의 )?문서/.test(String(raw)))
+    return "같은 문서가 이미 있거나 처리 중입니다. 문서 목록을 확인해 주세요. 개정본은 문서 업데이트로 등록해 주세요.";
   return `문서 처리에 실패했습니다. (${uploadFailureReason(raw)})`;
 }
 

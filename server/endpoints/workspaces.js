@@ -123,9 +123,14 @@ function workspaceEndpoints(app) {
     async (request,response)=>{
       try {
         const manifest=JSON.parse(request.body?.manifest || 'null');
-        const result=await require('../utils/documentUpdates/service').executeDocumentUpdate({
-          workspace:response.locals.workspace,files:request.files,manifest,
-        });
+        // An unchanged PDF must not create another archived/current pair.
+        // A same-name PDF with different bytes still uses the update workflow.
+        const result=await require('../utils/files/duplicateDocuments').withUniqueContentBatch(
+          request.files || [],
+          ()=>require('../utils/documentUpdates/service').executeDocumentUpdate({
+            workspace:response.locals.workspace,files:request.files,manifest,
+          })
+        );
         // 새 버전 체크리스트 다시 만들기: 예전 버전 체크리스트와 같으면 기존 판정
         // (공개·관리자 수정)을 이어받고, 다르면 "검토 필요". 실패해도 업데이트는 유지.
         if (result?.success)
@@ -148,6 +153,8 @@ function workspaceEndpoints(app) {
           );
         return response.status(200).json(result);
       } catch(error) {
+        if(error?.code==='DUPLICATE_DOCUMENT')
+          return response.status(409).json({success:false,code:error.code,error:error.message});
         const knownCodes=new Set(['DOCUMENT_UPDATE_LOCKED','DOCUMENT_UPDATE_BUSY',
           'DOCUMENT_UPDATE_RECOVERY_REQUIRED','DOCUMENT_UPDATE_UNLOCK_REQUIRED',
           'PDF_ONLY','CHROMA_REQUIRED','SHARED_DOCUMENT_UPDATE_UNSUPPORTED',

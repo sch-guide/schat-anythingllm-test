@@ -156,10 +156,34 @@ function mergeBodySearchResults(results = [], { limit = 4 } = {}) {
   };
 }
 
+// 출처가 있어도 동의어 검색을 함께 수행하고 원래 근거를 보존한다.
+async function runSynonymSearch({ query = "", synonymGroups = [], search, limit = 4 }) {
+  if (typeof search !== "function") throw new Error("search is required");
+  const original = await search(query);
+  if (original?.message) return original;
+  const { synonymQueryText } = require("../synonyms");
+  let drugGroups = [];
+  try {
+    drugGroups = require('../synonyms/approvedDrugCodes').configuredDrugCodeGroups();
+  } catch {
+    // 검수 자료가 잘못되면 코드 연결을 사용하지 않는다. 원래 검색은 보존한다.
+  }
+  const expanded = synonymQueryText(query, [...drugGroups, ...synonymGroups]);
+  if (!expanded || expanded === query) return original;
+  try {
+    const extra = await search(expanded);
+    if (!extra || extra.message || !extra.sources?.length) return original;
+    return mergeBodySearchResults([original, extra], { limit });
+  } catch {
+    return original;
+  }
+}
+
 async function runExpandedBodySearch({
   originalQuestion = "",
   expandedBodyQuery = "",
   topN = 4,
+  synonymGroups = [],
   search,
 }) {
   if (typeof search !== "function") throw new Error("search is required");
@@ -170,12 +194,15 @@ async function runExpandedBodySearch({
   for (let index = 0; index < queries.length; index += 1) {
     try {
       results.push(
-        await search({
-          input: queries[index],
-          includeRelatedImages: index === 0,
-          ...(index === 0
-            ? { relatedImageQueryText: originalQuestion }
-            : {}),
+        await runSynonymSearch({
+          query: queries[index], synonymGroups,
+          limit: evidenceResultLimit(bodyQuery, topN),
+          search: (input) => search({
+            input,
+            includeRelatedImages: index === 0 && input === queries[index],
+            ...(index === 0 && input === queries[index]
+              ? { relatedImageQueryText: originalQuestion } : {}),
+          }),
         })
       );
     } catch (error) {
@@ -193,6 +220,7 @@ module.exports = {
   buildBodySearchQueries,
   mergeBodySearchResults,
   runExpandedBodySearch,
+  runSynonymSearch,
   sourceIdentity,
 };
 
