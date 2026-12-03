@@ -90,6 +90,8 @@ def main():
 
 if __name__=='__main__':
     try:main()
+    except KeyboardInterrupt:
+        raise SystemExit('사용자 요청으로 중단했습니다. 반영 완료로 처리하지 않았습니다. 마지막 출력 결과를 전달해 주세요.')
     except (ValueError,OSError,KeyError,image.subprocess.SubprocessError) as error:
         if isinstance(error,image.subprocess.SubprocessError):raise SystemExit('Docker 작업이 중단됐습니다. 출력 결과를 전달해 주세요. 비밀값 보호를 위해 원문은 표시하지 않습니다.')
         raise SystemExit(str(error))

@@ -1,5 +1,6 @@
 """사용 중인 SCHAT과 분리된 PC 가상 서비스로 이미지 준비/교체/원복을 검증한다."""
 import hashlib
+import base64
 import importlib.util
 import json
 from pathlib import Path
@@ -43,6 +44,15 @@ def main():
         manifest=candidate/'manifest.json';manifest.write_text(json.dumps({'fixture':project,'files':entries}),encoding='utf-8')
         policy={'container':container,'service':'schat-web','project':project,'base_image':info['Image'],
             'manifest_sha':hashlib.sha256(manifest.read_bytes()).hexdigest(),'working_dir':str(folder)}
+        # Library/cache changes are outside the protected source comparison.
+        driver.run('exec',container,'node','-e',"require('fs').writeFileSync('/app/server/node_modules/synthetic-release-probe.txt','synthetic-library-change')")
+        # Real source changes must still stop before preparing or replacing web.
+        driver.run('exec',container,'node','-e',"require('fs').writeFileSync('/app/server/utils/release-marker.js','unexpected-source-change')")
+        try:release_tool.prepare(candidate,driver,policy)
+        except ValueError as error:assert '다른 프로그램 파일' in str(error)
+        else:raise AssertionError('unmanaged source change was accepted')
+        assert driver.inspect('container',container)['Id']==info['Id']
+        driver.run('exec',container,'node','-e',"require('fs').writeFileSync('/app/server/utils/release-marker.js',Buffer.from(process.argv[1],'base64'))",base64.b64encode((seed/marker).read_bytes()).decode())
         state=release_tool.prepare(candidate,driver,policy)
         assert driver.inspect('container',container)['Id']==info['Id'],'prepare replaced the old service'
         release_tool.activate(candidate,driver,True,policy)
@@ -88,7 +98,7 @@ def main():
         assert driver.inspect('container',container)['Image']==next_state['candidate_image']
         release_tool.restore(next_release,driver,next_state,next_policy)
         assert driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/storage/sentinel.txt','utf8')").strip()=='synthetic-record'
-        result={'passed':True,'prepare_kept_old_container':True,'activate_verified':True,'default_compose_kept_release':True,'rollback_verified':True,'failed_activation_recovered':True,'next_release_verified':True,'synthetic_storage_preserved':True}
+        result={'passed':True,'targeted_program_check_verified':True,'prepare_kept_old_container':True,'activate_verified':True,'default_compose_kept_release':True,'rollback_verified':True,'failed_activation_recovered':True,'next_release_verified':True,'synthetic_storage_preserved':True}
         (folder/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         print(json.dumps(result))
         print('시험 폴더:',folder)

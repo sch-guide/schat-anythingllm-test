@@ -93,13 +93,35 @@ def reject_code_mounts(mounts,payload):
             raise ValueError('코드/화면의 외부 연결을 추가 확인해야 합니다: '+str(dest))
 
 
-def reject_code_edits(changes):
-    prefixes=('/app/server/utils','/app/server/models','/app/server/endpoints','/app/server/public','/app/server/prisma','/app/collector/processSingleFile','/app/collector/utils')
-    exact={'/app/server/index.js','/app/server/package.json','/app/collector/package.json','/usr/local/bin/docker-entrypoint.sh'}
-    for line in changes.splitlines():
-        value=line[2:]
-        if value in exact or any(value==prefix or value.startswith(prefix+'/') for prefix in prefixes):
-            raise ValueError('실행 컨테이너에 이미지와 다른 코드/화면이 있습니다. 기존 수정 보존을 위해 중단합니다: '+value)
+CODE_PROBE=r"""
+const fs=require('fs'),crypto=require('crypto');
+const roots=['/app/server/utils','/app/server/models','/app/server/endpoints','/app/server/public','/app/server/prisma',
+ '/app/collector/processSingleFile','/app/collector/utils','/app/server/index.js','/app/server/package.json',
+ '/app/collector/package.json','/usr/local/bin/docker-entrypoint.sh'];
+const result={},buffer=Buffer.alloc(65536);
+function visit(file) {
+ const stat=fs.lstatSync(file,{throwIfNoEntry:false});
+ if(!stat)return;
+ if(stat.isSymbolicLink()) {result[file]='link:'+crypto.createHash('sha256').update(fs.readlinkSync(file)).digest('hex');return;}
+ if(stat.isDirectory()) {result[file]=['directory',stat.mode&511,stat.uid,stat.gid];for(const name of fs.readdirSync(file).sort())visit(file+'/'+name);return;}
+ if(!stat.isFile())throw Error('Unexpected program file type');
+ const hash=crypto.createHash('sha256'),descriptor=fs.openSync(file,'r');
+ try {let size;while((size=fs.readSync(descriptor,buffer,0,buffer.length,null))>0)hash.update(buffer.subarray(0,size));}
+ finally {fs.closeSync(descriptor);}
+ result[file]=[hash.digest('hex'),stat.mode&511,stat.uid,stat.gid];
+}
+roots.forEach(visit);process.stdout.write(JSON.stringify(result));
+"""
+
+
+def verify_container_code(driver,container,base_image):
+    # docker diff scans the whole writable layer, including large dependencies.
+    # Compare only the same protected program trees; never read storage/.env.
+    current=json.loads(driver.run('exec',container,'node','--max-old-space-size=64','-e',CODE_PROBE))
+    baseline=json.loads(driver.run('run','--rm','--network','none','--read-only','--memory','128m',
+        '--entrypoint','node',base_image,'--max-old-space-size=64','-e',CODE_PROBE))
+    changed=next((name for name in sorted(set(current)|set(baseline)) if current.get(name)!=baseline.get(name)),None)
+    if changed:raise ValueError('실행 컨테이너에 이미지와 다른 프로그램 파일이 있습니다. 기존 수정 보존을 위해 중단합니다: '+changed)
 
 
 def switch_args(prefix,service):
@@ -212,7 +234,8 @@ def prepare(release,driver,policy=POLICY):
         if found!=value:raise ValueError('확인한 Docker 실행 경로와 다릅니다: '+key)
     if not info['State']['Running'] or info['Image']!=policy['base_image']:raise ValueError('기존 이미지 또는 실행 상태가 달라졌습니다.')
     reject_code_mounts(info.get('Mounts',[]),[entry['path'] for entry in entries])
-    reject_code_edits(driver.run('diff',policy['container']))
+    print('프로그램 파일 확인 중입니다. DB·문서·설치 라이브러리는 비교하지 않습니다.',flush=True)
+    verify_container_code(driver,policy['container'],policy['base_image'])
     names=[entry['path'] for entry in entries]
     observed=json.loads(driver.run('exec','-i',policy['container'],'node','--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps(names)))
     if helper.runtime_state(entries,observed['hashes'])!='baseline':raise ValueError('기존 코드가 사전점검 기준과 다릅니다.')
@@ -235,6 +258,7 @@ def prepare(release,driver,policy=POLICY):
     write_private(release/'.dockerignore','*\n!files\n!files/**\n!Dockerfile.release\n!Dockerfile.original\n')
     # These are local image references, not copies of DB, documents or credentials.
     driver.run('tag',policy['base_image'],base_tag)
+    print('코드·화면 복사만으로 새 웹 이미지를 준비합니다.',flush=True)
     # Use the same Compose build metadata on initial and later rebuilds.
     # The Dockerfile has no RUN/install steps and reuses a local base image.
     driver.run(*prefix,'build',policy['service'],timeout=600)
@@ -299,7 +323,8 @@ def activate(release,driver,approved=False,policy=POLICY):
     current=driver.inspect('container',policy['container'])
     if current['Id']!=state['original_container'] or current['Image']!=state['original_image']:raise ValueError('준비 이후 기존 컨테이너가 달라졌습니다.')
     if runtime_layout(current)!=state['layout']:raise ValueError('준비 이후 실행 설정이 달라졌습니다.')
-    reject_code_edits(driver.run('diff',policy['container']))
+    print('웹 교체 전 프로그램 파일을 다시 확인합니다.',flush=True)
+    verify_container_code(driver,policy['container'],state['original_image'])
     original=json.loads(driver.run('exec','-i',policy['container'],'node','--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps([entry['path'] for entry in entries])))
     if helper.runtime_state(entries,original['hashes'])!='baseline':raise ValueError('준비 이후 기존 코드가 바뀌었습니다.')
     prefix=compose_args(policy,state['new_override'])

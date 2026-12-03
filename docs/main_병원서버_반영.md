@@ -2,6 +2,22 @@
 
 2026-12-03 사용자가 `main` 반영과 병원 서버 업데이트를 승인했다. 별도 새 갈래를 만들지 않는다. 서버 SSH 명령은 사용자가 직접 실행한다. GitHub에 올리는 것만으로 병원 서버가 자동 업데이트되지는 않는다.
 
+## 전체 파일 비교에서 중단한 경우
+
+2026-12-03 사용자 실행은 `docker diff` 대기 중 Ctrl+C로 중단됐다. 이 지점은 웹 교체 전이다. 느린 전체 비교는 프로그램 경로만 비교하도록 보완했다. 이미 받은 코드·화면은 그대로 두고 아래 명령으로 반영 도구 두 개만 main에서 갱신해 다시 실행한다.
+
+```bash
+(
+  cd "$HOME/schat-anythingllm-test" || exit 1
+  git fetch origin main || exit 1
+  UPDATE_DIR="$HOME/schat-main-update.U9YXWO84"
+  test -f "$UPDATE_DIR/deploy/prebuilt/manifest.json" || exit 1
+  git show origin/main:tools/schat_release_image.py > "$UPDATE_DIR/tools/schat_release_image.py" || exit 1
+  git show origin/main:tools/schat_main_update.py > "$UPDATE_DIR/tools/schat_main_update.py" || exit 1
+  python3 "$UPDATE_DIR/tools/schat_main_update.py" --apply
+) || printf '\n반영이 중단됐습니다. 출력 결과를 전달해 주세요.\n'
+```
+
 ## 반영 범위
 
 과거 답변·생성 기록의 확인 실패 때문에 모든 예전 문서 삭제를 막던 조건을 보완한다. 현재 검색·등록·퀴즈 등의 연결 확인은 유지한다. 과거 연결만 확인하지 못한 미사용 문서는 경고에 체크한 뒤 삭제할 수 있다. 실제 병원 문서를 시험으로 지우지는 않는다.

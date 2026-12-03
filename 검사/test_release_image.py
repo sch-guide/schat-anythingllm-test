@@ -98,8 +98,20 @@ class ImageReleaseTests(unittest.TestCase):
     def test_code_mounts_and_changed_container_code_are_rejected(self):
         with self.assertRaises(ValueError):module.reject_code_mounts([{'Destination':'/app/server/utils/a.js'}],['server/utils/a.js'])
         module.reject_code_mounts([{'Destination':'/app/server/storage'}],['server/utils/a.js'])
-        with self.assertRaises(ValueError):module.reject_code_edits('C /app/server/utils/a.js\n')
-        module.reject_code_edits('C /app/server/node_modules/.prisma/client/index.js\n')
+
+    def test_code_check_reads_only_program_trees_without_docker_diff(self):
+        class Driver:
+            def __init__(self,changed=False):self.calls=[];self.changed=changed
+            def run(self,*args,**kwargs):
+                self.calls.append(args)
+                if args[0]=='diff':raise AssertionError('느린 전체 비교를 호출하면 안 됨')
+                return json.dumps({'/app/server/utils/example.js':'changed' if self.changed and args[0]=='exec' else 'same'})
+        driver=Driver();module.verify_container_code(driver,'web','sha256:base')
+        self.assertEqual([call[0] for call in driver.calls],['exec','run'])
+        self.assertIn('--entrypoint',driver.calls[1])
+        self.assertIn('--read-only',driver.calls[1])
+        self.assertIn('--network',driver.calls[1])
+        with self.assertRaises(ValueError):module.verify_container_code(Driver(True),'web','sha256:base')
 
     def test_switch_command_is_web_only_and_does_not_build_or_pull(self):
         command=module.switch_args(['compose','-p','test'],'schat-web')
