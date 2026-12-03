@@ -61,6 +61,23 @@ function emptyOriginalReferences() {
   return {counts:emptyCounts(),fingerprint:hash('')};
 }
 
+// Historical answers may lose their original-file links after an administrator
+// explicitly deletes an unused upload. They are warnings, not current use.
+// Keep a separate, strict snapshot of all current dependencies; never fall back
+// when those dependencies themselves cannot be verified.
+function collectCleanupReferences(input, {historyUnavailable=false}={}) {
+  const currentOriginalReferences=collectOriginalReferences({
+    ...input,chats:[],quizSets:[],quizRuns:[],
+  });
+  const originalReferences=currentOriginalReferences && !historyUnavailable
+    ? collectOriginalReferences(input) : null;
+  return {
+    originalReferences,
+    currentOriginalReferences,
+    historicalReferencesIncomplete:currentOriginalReferences instanceof Map && !(originalReferences instanceof Map),
+  };
+}
+
 // This does not grant permission to delete. A route must bind this snapshot
 // to the authenticated admin and re-check it immediately before deletion.
 function buildOriginalReviewPreview(report, keys) {
@@ -104,4 +121,4 @@ function createOriginalReviewGate({now=Date.now}={}) {
     },
   };
 }
-module.exports={collectOriginalReferences,emptyOriginalReferences,buildOriginalReviewPreview,createOriginalReviewGate};
+module.exports={collectOriginalReferences,collectCleanupReferences,emptyOriginalReferences,buildOriginalReviewPreview,createOriginalReviewGate};

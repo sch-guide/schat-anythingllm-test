@@ -15,7 +15,7 @@ def allowed_path(name):
     if name.startswith('server/public/'):
         return path.suffix.lower() in {'.html','.js','.mjs','.css','.png','.jpg','.jpeg','.svg','.ico','.ttf','.woff','.woff2','.json','.txt','.wasm','.data','.eot','.mp3','.ogg','.wav','.webm','.mp4'}
     return name.endswith('.js') and (name.startswith(('server/utils/','collector/processSingleFile/convert/asPDF/')) or name in {
-        'server/models/documents.js','server/endpoints/workspaces.js','collector/utils/files/index.js'})
+        'server/models/documents.js','server/endpoints/workspaces.js','server/endpoints/schatAdmin.js','collector/utils/files/index.js'})
 
 
 def verify_payload(root,manifest):
@@ -41,6 +41,14 @@ def runtime_state(entries,current):
     if code and all(current.get(entry['path'])==entry['new'] for entry in code):
         return 'already_applied'
     return 'mixed_or_different'
+
+
+def runtime_summary(state):
+    if state == 'already_applied':
+        return '대상 서버 코드가 이미 반영되어 있습니다. 기능 정상 여부는 별도 확인이 필요합니다.'
+    if state == 'baseline':
+        return '기존 코드 기준 일치. 이 점검은 실제 반영을 실행하지 않았습니다.'
+    raise ValueError('기존 배포 코드가 비교 기준과 다릅니다. 결과를 전달하고 반영을 보류하세요.')
 
 
 SERVER_PROBE=r"""
@@ -94,9 +102,7 @@ def main():
     print('서버 파일·DB·컨테이너 상태를 바꾸지 않았습니다. 이 도구에는 반영 기능이 없습니다.')
     if int(observed['node'].split('.')[0])<18:
         raise ValueError('Node 버전 확인이 필요합니다. 반영하지 마세요.')
-    if state!='baseline':
-        raise ValueError('기존 배포 코드가 비교 기준과 다릅니다. 결과를 전달하고 반영을 보류하세요.')
-    print('기존 코드 기준 일치. 화면·DB 백업 및 최종 반영 승인은 별도로 필요합니다.')
+    print(runtime_summary(state))
 
 
 if __name__=='__main__':

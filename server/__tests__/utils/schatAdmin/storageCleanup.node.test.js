@@ -450,6 +450,34 @@ test("현재 퀴즈 문제만 삭제를 막고, 과거 답변 출처는 경고 �
   assert.equal(oldGroup(fixture({ originalReferences: null })).status, STATUS.REVIEW);
 });
 
+test('unreadable history permits an unused upload only after current references pass and explicit warning acknowledgment',async t=>{
+  const {root,loadInputs:baseInputs}=makeStorage();
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}));
+  const loadInputs=async()=>({...await baseInputs(),originalReferences:null,currentOriginalReferences:new Map(),historicalReferencesIncomplete:true});
+  const report=classifyStorage(await loadInputs());
+  const old=report.groups.find(g=>g.kind==='upload'&&g.documentId===OLD);
+  assert.equal(old.status,STATUS.OLD_UPLOAD);
+  assert.equal(old.pastAnswersUnverified,true);
+  const blocked=await executeStorageCleanup([old.key],{root,loadInputs});
+  assert.equal(blocked.ok,false);
+  assert.equal(blocked.stage,'history_confirmation');
+  assert.equal(fs.existsSync(path.join(root,'original-documents',originalStorageKey(OLD)+'.pdf')),true);
+  const done=await executeStorageCleanup([old.key],{root,loadInputs,acknowledgeUnverifiedHistory:true});
+  assert.equal(done.ok,true);
+  assert.equal(fs.existsSync(path.join(root,'original-documents',originalStorageKey(OLD)+'.pdf')),false);
+  assert.equal(fs.existsSync(path.join(root,'original-documents',originalStorageKey(CURRENT)+'.pdf')),true);
+});
+
+test('history acknowledgment never bypasses unknown current references or current quiz questions',()=>{
+  const counts={chats:0,quizQuestions:1};
+  for(const currentOriginalReferences of [null,new Map([[originalStorageKey(OLD),{counts}]])]) {
+    const report=classifyStorage(fixture({originalReferences:null,currentOriginalReferences,historicalReferencesIncomplete:true}));
+    const old=report.groups.find(g=>g.kind==='upload'&&g.documentId===OLD);
+    assert.equal(old.status,STATUS.REVIEW);
+    assert.equal(buildCleanupPreview(report,[old.key]).ok,false);
+  }
+});
+
 test("등록 안 된 업로드에만 붙은 체크리스트는 사용 중으로 보지 않고 문서와 함께 삭제", async () => {
   const { root, loadInputs: baseInputs } = makeStorage();
   const checklistsDir = path.join(root, "document-checklists");

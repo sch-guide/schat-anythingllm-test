@@ -7,7 +7,7 @@
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const path = require("node:path");
-const {collectOriginalReferences,emptyOriginalReferences} = require('./originalReferenceReview');
+const {collectCleanupReferences,emptyOriginalReferences} = require('./originalReferenceReview');
 
 const STATUS = {
   IN_USE: "in_use", // 현재 사용 중 - protected
@@ -114,6 +114,8 @@ function classifyStorage(input) {
     vectorCounts = { body: 0, image: 0 },
     knownDocumentIds = null,
     originalReferences = null,
+    currentOriginalReferences = null,
+    historicalReferencesIncomplete = false,
     checklistFilesByDocument = null,
     liveDocumentIds = null,
   } = input;
@@ -228,12 +230,15 @@ function classifyStorage(input) {
     // 지울 수 있지만, 관리자에게 몇 건인지 알려 주고 한 번 더 확인받음.
     // 연결 확인 결과(originalReferences)를 받았는데 확인에 실패했으면 지우지 않음.
     let pastAnswerRefs = 0;
+    let pastAnswersUnverified = false;
     if (!inUse && status === STATUS.OLD_UPLOAD && checksReferences) {
+      const uploadReferences=originalReferences instanceof Map ? originalReferences
+        : historicalReferencesIncomplete ? currentOriginalReferences : null;
       const refs =
-        originalReferences instanceof Map
-          ? originalReferences.get(originalStorageKey(documentId))
+        uploadReferences instanceof Map
+          ? uploadReferences.get(originalStorageKey(documentId))
           : undefined;
-      if (!(originalReferences instanceof Map)) {
+      if (!(uploadReferences instanceof Map)) {
         status = STATUS.REVIEW;
         reasons.push("다른 자료와의 연결을 확인하지 못해 삭제하지 않습니다.");
       } else if (refs?.counts.quizQuestions > 0) {
@@ -244,6 +249,8 @@ function classifyStorage(input) {
       } else if (refs?.counts.chats > 0) {
         pastAnswerRefs = refs.counts.chats;
       }
+      if (status === STATUS.OLD_UPLOAD && historicalReferencesIncomplete)
+        pastAnswersUnverified = true;
     }
 
     groups.push({
@@ -269,6 +276,7 @@ function classifyStorage(input) {
         : { exists: false, bytes: 0, inUse: false },
       usage,
       pastAnswerRefs,
+      pastAnswersUnverified,
       orphanChecklists,
       checklistFiles, // internal only
       status,
@@ -314,7 +322,7 @@ function classifyStorage(input) {
   // incomplete reference scan, stays "검토 필요".
   for (const original of originals) {
     if (claimedOriginals.has(original.storageKey)) continue;
-    const scanned = referencedOriginalKeys !== null;
+    const scanned = referencedOriginalKeys !== null && (!checksReferences || originalReferences instanceof Map);
     const referenced =
       scanned && referencedOriginalKeys.has(original.storageKey);
     const unused = scanned && !referenced;
@@ -717,6 +725,7 @@ async function executeStorageCleanup(
     root = storageRoot(),
     at = new Date(),
     checklistsDir = null,
+    acknowledgeUnverifiedHistory = false,
   } = {}
 ) {
   const before = classifyStorage(await loadInputs());
@@ -725,6 +734,8 @@ async function executeStorageCleanup(
 
   const byKey = new Map(before.groups.map((g) => [g.key, g]));
   const selected = [...new Set(keys)].map((key) => byKey.get(key));
+  if (selected.some(group=>group.pastAnswersUnverified) && acknowledgeUnverifiedHistory !== true)
+    return {ok:false,stage:'history_confirmation',message:'과거 답변의 원본 연결을 확인하지 못했습니다. 원본을 다시 열 수 없을 수 있다는 안내에 동의한 뒤 삭제해 주세요.',preview};
   const live = new Set(
     before.groups
       .filter((g) => g.status === STATUS.IN_USE && g.documentId)
@@ -994,11 +1005,10 @@ function readPageRecords(documentsDir, cacheDir = null) {
     });
 }
 
-async function loadStorageCleanupInputs() {
-  const prisma = require("../prisma");
-  const { getVectorDbClass } = require("../helpers");
-  const { ChecklistRepository } = require("../documentChecklists/repository");
-  const root = storageRoot();
+async function loadStorageCleanupInputs(dependencies = {}) {
+  const prisma = dependencies.prisma || require("../prisma");
+  const ChecklistRepository = dependencies.ChecklistRepository || require("../documentChecklists/repository").ChecklistRepository;
+  const root = dependencies.root || storageRoot();
 
   const rows = await prisma.workspace_documents.findMany({
     select: { id:true, workspaceId:true, docpath: true, docId: true, metadata: true },
@@ -1048,7 +1058,7 @@ async function loadStorageCleanupInputs() {
   // A collection that fails to load (other than "does not exist") makes the
   // reference scan incomplete: then no original PDF is judged unused.
   let chromaIncomplete = false;
-  const VectorDb = getVectorDbClass();
+  const VectorDb = dependencies.VectorDb || require("../helpers").getVectorDbClass();
   const workspaces = await prisma.workspaces.findMany({
     select: { slug: true },
   });
@@ -1066,12 +1076,20 @@ async function loadStorageCleanupInputs() {
         });
       if (!collection) continue;
       const total = await collection.count();
+      const seenIds = new Set();
       for (let offset = 0; offset < total; offset += 500) {
         const page = await collection.get({
           limit: 500,
           offset,
           include: ["metadatas"],
         });
+        const expected=Math.min(500,total-offset);
+        if (!Array.isArray(page.ids) || !Array.isArray(page.metadatas)
+          || page.ids.length!==expected || page.metadatas.length!==expected) chromaIncomplete=true;
+        for(const id of page.ids || []) {
+          if(typeof id!=='string' || !id || seenIds.has(id))chromaIncomplete=true;
+          seenIds.add(id);
+        }
         for (const [index,metadata] of (page.metadatas || []).entries()) {
           if (metadata?.document_id)
             chromaDocumentIds.add(metadata.document_id);
@@ -1094,8 +1112,9 @@ async function loadStorageCleanupInputs() {
           } else vectorCounts.body += 1;
         }
       }
+      if (seenIds.size!==total || await collection.count()!==total) chromaIncomplete=true;
     }
-  }
+  } else chromaIncomplete=true;
 
   const checklistDocumentIds = new Map();
   const checklistFilesByDocument = new Map();
@@ -1107,7 +1126,9 @@ async function loadStorageCleanupInputs() {
     ]);
     // 관리자가 지운 체크리스트("삭제됨" 표시)는 사용 중인 체크리스트로 세지 않음.
     if (checklist.deleted === true) continue;
-    referenceIdentities.checklists.push({document_id:checklist.documentId,id:checklist.id});
+    // Older checklist files can lack an internal id. Their actual stored file
+    // name is stable and identifies the record that cleanup would remove.
+    referenceIdentities.checklists.push({document_id:checklist.documentId,id:name});
     checklistDocumentIds.set(
       checklist.documentId,
       (checklistDocumentIds.get(checklist.documentId) || 0) + 1
@@ -1171,6 +1192,8 @@ async function loadStorageCleanupInputs() {
   // original is then judged unused).
   let knownDocumentIds = null;
   let originalReferences = null;
+  let currentOriginalReferences = null;
+  let historicalReferencesIncomplete = false;
   const pageRecords = readPageRecords(
     path.join(root, "documents"),
     path.join(root, "vector-cache")
@@ -1183,24 +1206,21 @@ async function loadStorageCleanupInputs() {
         ...checklistDocumentIds.keys(),
         ...imageFolders.map((folder) => folder.name),
       ]);
-      const quizRows = [];
-      for (const table of [
-        "schat_quiz_sets",
-        "schat_quiz_questions",
-        "schat_quiz_generation_logs",
-      ]) {
-        const rows = await prisma[table].findMany({
-          select: { id:true, document_id: true,
-            ...(table === "schat_quiz_questions" ? { status: true } : {}) },
-        });
-        // 지운 문제(deleted)는 현재 퀴즈로 세지 않음
-        quizRows.push(rows.filter((row) => row.status !== "deleted"));
-        for (const row of rows)
-          if (row.document_id) ids.add(String(row.document_id).trim());
-      }
-      const chats = await prisma.workspace_chats.findMany({
-        select: { id:true, response: true },
-      });
+      // Current quiz questions are mandatory. A failure here still blocks all
+      // deletion. Empty sets, generation logs and past answers are historical.
+      const quizQuestions=(await prisma.schat_quiz_questions.findMany({
+        select:{id:true,document_id:true,status:true},
+      })).filter(row=>row.status!=='deleted');
+      let historyUnavailable=false;
+      const historyRows=async(table,select)=>{
+        try {return await prisma[table].findMany({select});}
+        catch {historyUnavailable=true;return [];}
+      };
+      const quizSets=await historyRows('schat_quiz_sets',{id:true,document_id:true});
+      const quizRuns=await historyRows('schat_quiz_generation_logs',{id:true,document_id:true});
+      for(const row of [...quizQuestions,...quizSets,...quizRuns])
+        if(row.document_id)ids.add(String(row.document_id).trim());
+      const chats=await historyRows('workspace_chats',{id:true,response:true});
       for (const chat of chats)
         for (const match of String(chat.response || "").matchAll(
           /"document_id"\s*:\s*"([^"]{1,200})"/g
@@ -1209,7 +1229,7 @@ async function loadStorageCleanupInputs() {
       // 요즘 답변의 출처는 문서 번호 대신 pdfRef(문서 번호로 계산한 값)만
       // 저장함. 알고 있는 문서 번호와 남은 쪽 파일의 문서 번호로 pdfRef를
       // 다시 계산해, 그 출처를 쓴 과거 답변도 그 문서의 과거 답변으로 셈.
-      const { pdfRefForDocumentId } = require("../originalDocuments");
+      const pdfRefForDocumentId = dependencies.pdfRefForDocumentId || require("../originalDocuments").pdfRefForDocumentId;
       const refOptions =
         root === storageRoot()
           ? {}
@@ -1219,8 +1239,10 @@ async function loadStorageCleanupInputs() {
         ...ids,
         ...pageRecords.map((record) => record.documentId),
       ]) {
-        const ref = id ? pdfRefForDocumentId(String(id), refOptions) : null;
-        if (ref) documentByRef.set(ref, String(id).trim());
+        try {
+          const ref = id ? pdfRefForDocumentId(String(id), refOptions) : null;
+          if (ref) documentByRef.set(ref, String(id).trim());
+        } catch {historyUnavailable=true;break;}
       }
       const chatsWithRefs = chats.map((chat) => {
         const linked = new Set();
@@ -1230,17 +1252,21 @@ async function loadStorageCleanupInputs() {
           if (documentByRef.has(match[1])) linked.add(documentByRef.get(match[1]));
         if (!linked.size) return chat;
         for (const id of linked) ids.add(id);
+        let saved;
+        try {saved=JSON.parse(chat.response);} catch {historyUnavailable=true;return chat;}
         return {
           id: chat.id,
           response: JSON.stringify({
-            saved: JSON.parse(chat.response),
+            saved,
             pdfRefDocuments: [...linked].map((document_id) => ({ document_id })),
           }),
         };
       });
       knownDocumentIds = ids;
-      originalReferences = collectOriginalReferences({chats:chatsWithRefs,quizSets:quizRows[0],quizQuestions:quizRows[1],quizRuns:quizRows[2],
-        checklists:checklistDocumentIds,workspaceDocumentIds,chromaDocumentIds,imageFolders,referenceIdentities});
+      ({originalReferences,currentOriginalReferences,historicalReferencesIncomplete}=collectCleanupReferences({
+        chats:chatsWithRefs,quizSets,quizQuestions,quizRuns,
+        checklists:checklistDocumentIds,workspaceDocumentIds,chromaDocumentIds,imageFolders,referenceIdentities,
+      },{historyUnavailable}));
     } catch {
       knownDocumentIds = null;
     }
@@ -1249,6 +1275,8 @@ async function loadStorageCleanupInputs() {
   return {
     knownDocumentIds,
     originalReferences,
+    currentOriginalReferences,
+    historicalReferencesIncomplete,
     pageRecords,
     workspaceDocs,
     vectorDocIds: new Set(vectorRows.map((r) => r.docId)),

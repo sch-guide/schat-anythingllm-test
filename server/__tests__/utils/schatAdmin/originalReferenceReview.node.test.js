@@ -5,6 +5,23 @@ const review = require('../../../utils/schatAdmin/originalReferenceReview');
 const {classifyStorage,publicReport}=require('../../../utils/schatAdmin/storageCleanup');
 const key = crypto.createHash('sha256').update('synthetic-document').digest('hex');
 const source = {document_id:'synthetic-document'};
+test('cleanup separates unreadable historical answers from required current references',()=>{
+  const next=input();next.chats.push({id:2,response:'{broken'});
+  const result=review.collectCleanupReferences(next);
+  assert.equal(result.originalReferences,null);
+  assert.ok(result.currentOriginalReferences instanceof Map);
+  assert.equal(result.historicalReferencesIncomplete,true);
+  assert.equal(result.currentOriginalReferences.get(key).counts.checklists,2);
+  next.referenceIdentities.checklists[0].id=undefined;
+  assert.equal(review.collectCleanupReferences(next).currentOriginalReferences,null);
+});
+
+test('current quiz references remain protected even when historical storage is unavailable',()=>{
+  const next=input();next.quizQuestions=[{id:8,document_id:'synthetic-document'}];
+  const result=review.collectCleanupReferences(next,{historyUnavailable:true});
+  assert.equal(result.originalReferences,null);
+  assert.equal(result.currentOriginalReferences.get(key).counts.quizQuestions,1);
+});
 function input() {
   return {chats:[{id:1,response:JSON.stringify({sources:[source,source],textResponse:'합성 시험 내용'})}],
     quizSets:[{id:7,document_id:'synthetic-document'}],quizQuestions:[],quizRuns:[],

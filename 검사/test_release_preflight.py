@@ -10,6 +10,12 @@ module=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 class ReleasePreflightTests(unittest.TestCase):
+    def test_already_applied_is_success_not_a_mismatch(self):
+        self.assertIn('이미 반영', module.runtime_summary('already_applied'))
+        self.assertIn('기존 코드', module.runtime_summary('baseline'))
+        with self.assertRaises(ValueError):
+            module.runtime_summary('mixed_or_different')
+
     def test_only_code_and_public_files_are_allowed(self):
         for name in ['server/utils/files/duplicateDocuments.js','server/models/documents.js','server/public/_index.html','server/public/fonts/font.ttf']:
             self.assertTrue(module.allowed_path(name),name)

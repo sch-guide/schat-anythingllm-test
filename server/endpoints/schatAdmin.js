@@ -347,7 +347,7 @@ function schatAdminEndpoints(app) {
     "/schat-admin/storage-cleanup/delete",
     [validatedRequest, flexUserRoleValid([ROLES.admin])],
     async (request, response) => {
-      const { keys = [], previewToken, confirm } = reqBody(request);
+      const { keys = [], previewToken, confirm, acknowledgeUnverifiedHistory } = reqBody(request);
       const userId = response.locals?.user?.id ?? null;
       if (!Array.isArray(keys) || keys.length === 0 || keys.length > 100)
         return response
@@ -370,6 +370,7 @@ function schatAdminEndpoints(app) {
       try {
         const result = await executeStorageCleanup(keys.map(String), {
           actorId: userId,
+          acknowledgeUnverifiedHistory: acknowledgeUnverifiedHistory === true,
         });
         if (result.report)
           storageReportCache = {
@@ -388,6 +389,8 @@ function schatAdminEndpoints(app) {
           },
           userId
         ).catch(() => null);
+        if (result.stage === "history_confirmation")
+          return response.status(409).json({ok:false,stage:result.stage,message:result.message,preview:result.preview});
         if (result.stage === "verify")
           return response.status(409).json({
             ok: false,

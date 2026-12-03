@@ -354,6 +354,7 @@ export default function Directory({
           pastAnswers={
             Number(groups?.get(deleting.cleanupKey)?.pastAnswerRefs) || 0
           }
+          pastAnswersUnverified={groups?.get(deleting.cleanupKey)?.pastAnswersUnverified === true}
           onClose={() => setDeleting(null)}
           onDeleted={handleDeleted}
         />
@@ -370,11 +371,14 @@ export function DeleteOldDocumentDialog({
   doc,
   checklists = 0,
   pastAnswers = 0,
+  pastAnswersUnverified = false,
   onClose,
   onDeleted,
 }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [historyUnverified, setHistoryUnverified] = useState(pastAnswersUnverified);
+  const [acknowledgeHistory, setAcknowledgeHistory] = useState(false);
 
   async function remove() {
     setBusy(true);
@@ -388,11 +392,19 @@ export function DeleteOldDocumentDialog({
           "삭제 전 확인에서 사용 중인 자료가 발견되어 삭제하지 않았습니다."
       );
     }
+    const needsAcknowledgment=preview.remove?.items?.some(item=>item.pastAnswersUnverified);
+    if (needsAcknowledgment && !acknowledgeHistory) {
+      setHistoryUnverified(true);
+      setBusy(false);
+      return setMessage("과거 답변 연결에 관한 아래 안내를 확인하고 체크한 뒤 삭제해 주세요.");
+    }
     const result = await SchatAdmin.storageDelete(
       [doc.cleanupKey],
-      preview.previewToken
+      preview.previewToken,
+      { acknowledgeUnverifiedHistory: acknowledgeHistory }
     );
     setBusy(false);
+    if (result?.stage === "history_confirmation") setHistoryUnverified(true);
     if (!result?.ok)
       return setMessage(result?.message || "삭제하지 못했습니다.");
     showToast("예전 문서를 삭제했습니다.", "success");
@@ -427,6 +439,17 @@ export function DeleteOldDocumentDialog({
             자체는 지워지지 않습니다)
           </p>
         )}
+        {historyUnverified && (
+          <label className="mt-2 flex items-start gap-2 rounded-md border border-amber-400 bg-amber-500/10 p-2 text-xs">
+            <input
+              type="checkbox"
+              checked={acknowledgeHistory}
+              onChange={(event)=>setAcknowledgeHistory(event.target.checked)}
+              disabled={busy}
+            />
+            <span>과거 답변과의 연결 일부를 확인하지 못했습니다. 삭제하면 과거 답변에서 이 문서의 원본을 열 수 없을 수 있음을 확인했습니다. 과거 답변 자체는 지워지지 않습니다.</span>
+          </label>
+        )}
         {checklists > 0 && (
           <p className="mt-2 text-xs" data-testid="orphan-checklists">
             이 문서에만 연결된 체크리스트 {checklists}개도 함께 삭제됩니다.
@@ -455,7 +478,7 @@ export function DeleteOldDocumentDialog({
           <button
             type="button"
             onClick={remove}
-            disabled={busy}
+            disabled={busy || (historyUnverified && !acknowledgeHistory)}
             className="rounded-lg bg-red-600 px-3 py-1.5 font-medium text-white hover:bg-red-700 disabled:opacity-50"
           >
             {busy ? "삭제 중..." : pastAnswers > 0 ? "그래도 삭제" : "삭제"}

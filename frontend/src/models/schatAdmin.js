@@ -95,11 +95,11 @@ const SchatAdmin = {
       .catch(() => null);
   },
   // 실제 삭제: the server re-validates everything before and after deleting.
-  storageDelete: async (keys = [], previewToken) => {
+  storageDelete: async (keys = [], previewToken, { acknowledgeUnverifiedHistory = false } = {}) => {
     return await fetch(`${API_BASE}/schat-admin/storage-cleanup/delete`, {
       method: "POST",
       headers: baseHeaders(),
-      body: JSON.stringify({ keys, previewToken, confirm: true }),
+      body: JSON.stringify({ keys, previewToken, confirm: true, acknowledgeUnverifiedHistory }),
     })
       .then((res) => res.json())
       .catch(() => ({ ok: false, message: "서버에 연결하지 못했습니다." }));
