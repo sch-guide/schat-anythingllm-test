@@ -1,8 +1,8 @@
 {
   "format": "schat-main-release-v1",
-  "base": "57a6188ce",
+  "base": "e854e3a4a",
   "ui_archive": "schat-web-ui-20261203.tar.gz",
-  "ui_archive_sha256": "1961dbcae2f59e8e9d04378b40a80e8ea2204ecda43979e712bc7e01556f2356",
+  "ui_archive_sha256": "0d9d598b27a6dc54b088781b862988db54cb6a9a3c49fb9cbb0c2ebf095cdbb3",
   "files": [
     {
       "path": "collector/processSingleFile/convert/asPDF/PDFLoader/index.js",
@@ -138,1543 +138,1543 @@
     },
     {
       "path": "server/utils/schatAdmin/storageCleanup.js",
-      "old": "c491460ad8f20f6387882080ee06bb7332757cd9ef84fd2e3e1df6e18152e047",
+      "old": "3d7f93d37aadbd11325b33bc41204f88268192c2c20bc17bb3e755fab351a269",
       "new": "3d7f93d37aadbd11325b33bc41204f88268192c2c20bc17bb3e755fab351a269",
       "bytes": 50715
     },
     {
       "path": "server/public/_index.html",
-      "old": "PREVIOUS_UI",
+      "old": "a5fe3a9fadc4fe16adb3eaeb85f40e0233fad01d17e9b94f47e04d27be22ff94",
       "new": "a5fe3a9fadc4fe16adb3eaeb85f40e0233fad01d17e9b94f47e04d27be22ff94",
       "bytes": 1510
     },
     {
       "path": "server/public/anthropic.png",
-      "old": "PREVIOUS_UI",
+      "old": "f5b832918f4634716206a12e22b0a5679ac5f1740a8e993b999d3eb04e943b85",
       "new": "f5b832918f4634716206a12e22b0a5679ac5f1740a8e993b999d3eb04e943b85",
       "bytes": 11892
     },
     {
       "path": "server/public/anything-llm-dark.png",
-      "old": "PREVIOUS_UI",
+      "old": "515ce2a3c2b08d8db4581f2927b93fc6f05b64462b8b0eccd24cc00820aed0ea",
       "new": "515ce2a3c2b08d8db4581f2927b93fc6f05b64462b8b0eccd24cc00820aed0ea",
       "bytes": 14339
     },
     {
       "path": "server/public/anything-llm-light.png",
-      "old": "PREVIOUS_UI",
+      "old": "b19cd779129992d93574199c420fc2fbcee8cfac674c3298ef700c321192695c",
       "new": "b19cd779129992d93574199c420fc2fbcee8cfac674c3298ef700c321192695c",
       "bytes": 14270
     },
     {
       "path": "server/public/apipie.png",
-      "old": "PREVIOUS_UI",
+      "old": "72329feddd2a3223f89c62db204bf641377bda549c40bd3d2d09b4fb6aa5765b",
       "new": "72329feddd2a3223f89c62db204bf641377bda549c40bd3d2d09b4fb6aa5765b",
       "bytes": 14798
     },
     {
       "path": "server/public/assets/404-f2f3cc7b.js",
-      "old": "PREVIOUS_UI",
+      "old": "1aed99cb317e5025a217a87dcb05c1488117b3e6cf9c96a181c58044db8f4a5a",
       "new": "1aed99cb317e5025a217a87dcb05c1488117b3e6cf9c96a181c58044db8f4a5a",
       "bytes": 925
     },
     {
       "path": "server/public/assets/__vite-browser-external-b25bb000.js",
-      "old": "PREVIOUS_UI",
+      "old": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5",
       "new": "82507b0bb9ac4affaeb17c40968d830cbd6d14a2ffa04d8994faf1a78e58e1b5",
       "bytes": 33
     },
     {
       "path": "server/public/assets/admin-35727bbf.js",
-      "old": "PREVIOUS_UI",
+      "old": "fe2d980b2895e6a05c231c36c213183f3ed7787dfdeff8d8446c222bdea3b673",
       "new": "fe2d980b2895e6a05c231c36c213183f3ed7787dfdeff8d8446c222bdea3b673",
       "bytes": 3386
     },
     {
       "path": "server/public/assets/agentFlows-ddfeb0b7.js",
-      "old": "PREVIOUS_UI",
+      "old": "b0e7698523c756de216ecea4bf88b2de3a4c540de981f7ccf767e8ec5f718103",
       "new": "b0e7698523c756de216ecea4bf88b2de3a4c540de981f7ccf767e8ec5f718103",
       "bytes": 3384
     },
     {
-      "path": "server/public/assets/BarChart-1b465118.js",
-      "old": "PREVIOUS_UI",
-      "new": "151f72f0ecc8912a8d2845fb09c8224be0ddd0bc40a3ae3405ec6d07407b5948",
+      "path": "server/public/assets/BarChart-c8fb519f.js",
+      "old": "ABSENT",
+      "new": "8f9aa0ad798b8b6fc372bf98bc71d25492b69f1e0b704e2755c5520f556a852f",
       "bytes": 371844
     },
     {
       "path": "server/public/assets/Brain-d744d1b3.js",
-      "old": "PREVIOUS_UI",
+      "old": "a2b0c12c3b542973382aa1a9247e8e3afea06fea6cf0d46a0928d8a2050bcbaa",
       "new": "a2b0c12c3b542973382aa1a9247e8e3afea06fea6cf0d46a0928d8a2050bcbaa",
       "bytes": 5842
     },
     {
       "path": "server/public/assets/Check-d0a39d4e.js",
-      "old": "PREVIOUS_UI",
+      "old": "78a1328275a4de3698036e8ffcc8fee7bff3f33cc75c209d6acfb9adeb0582f1",
       "new": "78a1328275a4de3698036e8ffcc8fee7bff3f33cc75c209d6acfb9adeb0582f1",
       "bytes": 1937
     },
     {
       "path": "server/public/assets/ChecklistMemo-1c7210c1.js",
-      "old": "PREVIOUS_UI",
+      "old": "ba1f7886a0918f39270f2ea6be48c5976ac708b6bb05b79f934b6bfacb4ee9ee",
       "new": "ba1f7886a0918f39270f2ea6be48c5976ac708b6bb05b79f934b6bfacb4ee9ee",
       "bytes": 14407
     },
     {
       "path": "server/public/assets/ChecklistTree-a178653d.js",
-      "old": "PREVIOUS_UI",
+      "old": "ff24c652abab04b1d1cabdad415c95eb6605e1692fe86bb62d15da4f18eb11ec",
       "new": "ff24c652abab04b1d1cabdad415c95eb6605e1692fe86bb62d15da4f18eb11ec",
       "bytes": 15640
     },
     {
       "path": "server/public/assets/clipboard-7f9c33b3.js",
-      "old": "PREVIOUS_UI",
+      "old": "d81bdce700509961dcc6a1e83c9fe0fc698af40d6181fee876d7e43b76065d1d",
       "new": "d81bdce700509961dcc6a1e83c9fe0fc698af40d6181fee876d7e43b76065d1d",
       "bytes": 321
     },
     {
       "path": "server/public/assets/communityHub-010d18e0.js",
-      "old": "PREVIOUS_UI",
+      "old": "b08c679c6d7a3f349d74a7e13ca847105d580c07ea6cc95be9b96b4237bce795",
       "new": "b08c679c6d7a3f349d74a7e13ca847105d580c07ea6cc95be9b96b4237bce795",
       "bytes": 2743
     },
     {
       "path": "server/public/assets/Copy-870ee8c8.js",
-      "old": "PREVIOUS_UI",
+      "old": "f048df18315404d8e74fae5917f229ddf97d37b02a6cf1c0bd8d9828e1d0f56b",
       "new": "f048df18315404d8e74fae5917f229ddf97d37b02a6cf1c0bd8d9828e1d0f56b",
       "bytes": 2191
     },
     {
       "path": "server/public/assets/cron-da065c07.js",
-      "old": "PREVIOUS_UI",
+      "old": "e4391f16ba9fb9fc4196ccf7cdd8b521ef7b3365959e442f2e9913a33eb1fdac",
       "new": "e4391f16ba9fb9fc4196ccf7cdd8b521ef7b3365959e442f2e9913a33eb1fdac",
       "bytes": 174976
     },
     {
       "path": "server/public/assets/File-e69652cd.js",
-      "old": "PREVIOUS_UI",
+      "old": "b5a3ed5cfa3afbe3cb031a006c14e7fa903ab18aa7c177b986c78660cfb10636",
       "new": "b5a3ed5cfa3afbe3cb031a006c14e7fa903ab18aa7c177b986c78660cfb10636",
       "bytes": 2312
     },
     {
       "path": "server/public/assets/files-2f459927.js",
-      "old": "PREVIOUS_UI",
+      "old": "e0cb0dfaa4fb3bf925df6a8eea8ba5c2d030e3f5c08421fb167d9a13cce112e1",
       "new": "e0cb0dfaa4fb3bf925df6a8eea8ba5c2d030e3f5c08421fb167d9a13cce112e1",
       "bytes": 1838
     },
     {
       "path": "server/public/assets/github-dark-eae03363.js",
-      "old": "PREVIOUS_UI",
+      "old": "13048546b66ed97698fb893e8b487a4eb28c33ff730617c2f7fbb8f1bdac9376",
       "new": "13048546b66ed97698fb893e8b487a4eb28c33ff730617c2f7fbb8f1bdac9376",
       "bytes": 3221
     },
     {
       "path": "server/public/assets/Hammer-559f57b2.js",
-      "old": "PREVIOUS_UI",
+      "old": "6a6c0d5620ea119b3503ef0a66a775806dda781846fbfadae4acde1038f36f72",
       "new": "6a6c0d5620ea119b3503ef0a66a775806dda781846fbfadae4acde1038f36f72",
       "bytes": 7761
     },
     {
       "path": "server/public/assets/he-2bdf6d45.js",
-      "old": "PREVIOUS_UI",
+      "old": "f09884876a764bb423592b54289a3e9e80b32d661895285eadcf430ba84b51d8",
       "new": "f09884876a764bb423592b54289a3e9e80b32d661895285eadcf430ba84b51d8",
       "bytes": 74475
     },
     {
       "path": "server/public/assets/index-01ea3574.js",
-      "old": "PREVIOUS_UI",
+      "old": "b0fae01edbb9c705b419dc9b5b3e2199f355ebb1b8dcc11c1cd0dd2deee03323",
       "new": "b0fae01edbb9c705b419dc9b5b3e2199f355ebb1b8dcc11c1cd0dd2deee03323",
       "bytes": 8010
     },
     {
       "path": "server/public/assets/index-04a4e59d.js",
-      "old": "PREVIOUS_UI",
+      "old": "6caac7762ddded5a03771d37065563133aebf2f6b8ca2a57097d63d40f4a6807",
       "new": "6caac7762ddded5a03771d37065563133aebf2f6b8ca2a57097d63d40f4a6807",
       "bytes": 4129
     },
     {
       "path": "server/public/assets/index-08cd0bc2.js",
-      "old": "PREVIOUS_UI",
+      "old": "fd4919f619d679dd328d141978d33b911229ba55ac470a61316d482e180a2bd6",
       "new": "fd4919f619d679dd328d141978d33b911229ba55ac470a61316d482e180a2bd6",
       "bytes": 16668
     },
     {
       "path": "server/public/assets/index-09d07f21.js",
-      "old": "PREVIOUS_UI",
+      "old": "aabf7315fc1a9e6221a19c24f4e7074112a68a3f890811d2f10f404b86bf5041",
       "new": "aabf7315fc1a9e6221a19c24f4e7074112a68a3f890811d2f10f404b86bf5041",
       "bytes": 7769
     },
     {
       "path": "server/public/assets/index-0e6e575c.js",
-      "old": "PREVIOUS_UI",
+      "old": "52ec2c146fd4a07955e078f1a7a05dc51952b66d8f05726ffb5761ee9b102bc4",
       "new": "52ec2c146fd4a07955e078f1a7a05dc51952b66d8f05726ffb5761ee9b102bc4",
       "bytes": 41251
     },
     {
       "path": "server/public/assets/index-142c8ac2.js",
-      "old": "PREVIOUS_UI",
+      "old": "e0720ce00fbc2923160251663588b0865641b9dc57bee318916c9979ce70005c",
       "new": "e0720ce00fbc2923160251663588b0865641b9dc57bee318916c9979ce70005c",
       "bytes": 12121
     },
     {
-      "path": "server/public/assets/index-1b6284dc.js",
-      "old": "PREVIOUS_UI",
-      "new": "d41c5b2f9ba329176053a15a89e578f1f5ee7e8cfa67e537bc257cea0d65bb2d",
-      "bytes": 11638
-    },
-    {
-      "path": "server/public/assets/index-1ebb04e2.js",
-      "old": "PREVIOUS_UI",
-      "new": "05418e86e944494e8e83c41036881fd30f555c04d2ec114a76182001a152c1ce",
-      "bytes": 778586
-    },
-    {
       "path": "server/public/assets/index-1fcce88a.js",
-      "old": "PREVIOUS_UI",
+      "old": "a11b7b45efdfd0345138a5106f31f80424ac2cd2f83e963d82222bf49f5c1123",
       "new": "a11b7b45efdfd0345138a5106f31f80424ac2cd2f83e963d82222bf49f5c1123",
       "bytes": 221878
     },
     {
       "path": "server/public/assets/index-295ac254.js",
-      "old": "PREVIOUS_UI",
+      "old": "7e410ebb62e6684c58bf27717d1fd105989ea5a03c66f34a2e91ac240a8565da",
       "new": "7e410ebb62e6684c58bf27717d1fd105989ea5a03c66f34a2e91ac240a8565da",
       "bytes": 42563
     },
     {
+      "path": "server/public/assets/index-2cb95ef4.js",
+      "old": "ABSENT",
+      "new": "4fd491c4f33e9158e8708fcbcbed7a122391645566f387a99ecd4dbf94c0ad35",
+      "bytes": 6228
+    },
+    {
       "path": "server/public/assets/index-341a2ef8.js",
-      "old": "PREVIOUS_UI",
+      "old": "7118ae7759fc4343c160fe54487a22de80c68a31571069309ca1221df45e69b5",
       "new": "7118ae7759fc4343c160fe54487a22de80c68a31571069309ca1221df45e69b5",
       "bytes": 5169
     },
     {
-      "path": "server/public/assets/index-343401d2.js",
-      "old": "PREVIOUS_UI",
-      "new": "e09f7a4f6aaa6301d79a13e9e24078dc7da55e6a73b3b237b02fcec857e24033",
-      "bytes": 5831
+      "path": "server/public/assets/index-359cedd7.js",
+      "old": "ABSENT",
+      "new": "443764e51de53c6733d0f5e52705d5f01ed20d5f42be8ff9549aa01221bdb63c",
+      "bytes": 17935
+    },
+    {
+      "path": "server/public/assets/index-38cc7b2b.js",
+      "old": "ABSENT",
+      "new": "1d7fd99c0cff724c941d7c3a8d25dd48ac4209a4aa7e8e2e289f03f0dec38333",
+      "bytes": 206757
     },
     {
       "path": "server/public/assets/index-38fe0fec.js",
-      "old": "PREVIOUS_UI",
+      "old": "5f65d4ea5f2ee28d7224055f3c6d839095c1ed9f49d4282b7131b3394f31c5c6",
       "new": "5f65d4ea5f2ee28d7224055f3c6d839095c1ed9f49d4282b7131b3394f31c5c6",
       "bytes": 9267
     },
     {
+      "path": "server/public/assets/index-3cb2ac08.js",
+      "old": "ABSENT",
+      "new": "52d26a7e1ab4a9d9809dbe85dbff55409e1fc46e7d07b29fdcacb0e3f71abfe8",
+      "bytes": 5831
+    },
+    {
       "path": "server/public/assets/index-41f9ef07.js",
-      "old": "PREVIOUS_UI",
+      "old": "7724cdaca92d34f506f3fa053cd608a091cd15912242d4eb2b8c1f84c1c0e5f9",
       "new": "7724cdaca92d34f506f3fa053cd608a091cd15912242d4eb2b8c1f84c1c0e5f9",
       "bytes": 6837
     },
     {
-      "path": "server/public/assets/index-4232ca75.js",
-      "old": "PREVIOUS_UI",
-      "new": "05b90e0268ff870496931f92c903ad9e4f7d77dbacae09bfc8043cf426eee399",
-      "bytes": 3749
-    },
-    {
       "path": "server/public/assets/index-49855c90.js",
-      "old": "PREVIOUS_UI",
+      "old": "7a21b1731de1664a36a39acc37c779797a26ede8f1a312784c7773bfc3990597",
       "new": "7a21b1731de1664a36a39acc37c779797a26ede8f1a312784c7773bfc3990597",
       "bytes": 3310
     },
     {
-      "path": "server/public/assets/index-4ae14a42.js",
-      "old": "PREVIOUS_UI",
-      "new": "c3f0995b49bbdce3e8d2ad247b6de1a75d9b8475926d4554700428e791213529",
-      "bytes": 17935
-    },
-    {
       "path": "server/public/assets/index-4ce580cd.js",
-      "old": "PREVIOUS_UI",
+      "old": "f6648f1b63e74dc932614199f071f8b64155abedcf46835c938b989d9cdb9655",
       "new": "f6648f1b63e74dc932614199f071f8b64155abedcf46835c938b989d9cdb9655",
       "bytes": 2561
     },
     {
       "path": "server/public/assets/index-4eb8c269.js",
-      "old": "PREVIOUS_UI",
+      "old": "8e8ae9da2395c3d71df0c76f13b7f770bf1cb4c0c49bb896a24d458d629b11c8",
       "new": "8e8ae9da2395c3d71df0c76f13b7f770bf1cb4c0c49bb896a24d458d629b11c8",
       "bytes": 35947
     },
     {
+      "path": "server/public/assets/index-58f10280.js",
+      "old": "ABSENT",
+      "new": "095f8f0596ce7379784a97d2669d1757e433ea0b24d4a09d419a9a0aa5369809",
+      "bytes": 65786
+    },
+    {
       "path": "server/public/assets/index-5f34fd69.js",
-      "old": "PREVIOUS_UI",
+      "old": "5d0896ff68560deef13d070c13ad7a2f2a5640a3d730bb36611edbc134afbbb1",
       "new": "5d0896ff68560deef13d070c13ad7a2f2a5640a3d730bb36611edbc134afbbb1",
       "bytes": 12351
     },
     {
       "path": "server/public/assets/index-60f6cc3f.js",
-      "old": "PREVIOUS_UI",
+      "old": "1093bba32652e9c11390ae97f38321937d641fcbed572750127342dd3dd926e7",
       "new": "1093bba32652e9c11390ae97f38321937d641fcbed572750127342dd3dd926e7",
       "bytes": 14508
     },
     {
       "path": "server/public/assets/index-657a2c36.js",
-      "old": "PREVIOUS_UI",
+      "old": "8ecff0ece8aa100dc57a71e2738d6c8c77fc8b32692e1b47aa894af9cb40ecc2",
       "new": "8ecff0ece8aa100dc57a71e2738d6c8c77fc8b32692e1b47aa894af9cb40ecc2",
       "bytes": 8112
     },
     {
       "path": "server/public/assets/index-6b1511f3.js",
-      "old": "PREVIOUS_UI",
+      "old": "5410a20761bbab4f63b9ecb4bddc4b7ebef1a5fc693091f8f6c1312205dab5e0",
       "new": "5410a20761bbab4f63b9ecb4bddc4b7ebef1a5fc693091f8f6c1312205dab5e0",
       "bytes": 5143
     },
     {
-      "path": "server/public/assets/index-6f3a81fc.js",
-      "old": "PREVIOUS_UI",
-      "new": "0cfbd1b8c682b1bad9b2a24e17b48a6925d180786705905bbd61f0442501f5ca",
-      "bytes": 41844
+      "path": "server/public/assets/index-6d711393.js",
+      "old": "ABSENT",
+      "new": "b64f802cf7fa521462767a3bd06a4821d3b530cce5cd31253fe04c299ed882d6",
+      "bytes": 778623
+    },
+    {
+      "path": "server/public/assets/index-70670465.js",
+      "old": "ABSENT",
+      "new": "2da56c063a7ed70182dea709863214f67a875b130036b3394e9b0430f0a38c85",
+      "bytes": 11638
     },
     {
       "path": "server/public/assets/index-75b2517d.js",
-      "old": "PREVIOUS_UI",
+      "old": "6a592f35c0635cf04804022cf4296a26de533ab60b031b7d028a580b185921cc",
       "new": "6a592f35c0635cf04804022cf4296a26de533ab60b031b7d028a580b185921cc",
       "bytes": 5990
     },
     {
       "path": "server/public/assets/index-75b68482.js",
-      "old": "PREVIOUS_UI",
+      "old": "42a47f701113c512c940498cc1a03246d66640654fb080eda331e2d824ee713b",
       "new": "42a47f701113c512c940498cc1a03246d66640654fb080eda331e2d824ee713b",
       "bytes": 21253
     },
     {
       "path": "server/public/assets/index-7d205b60.js",
-      "old": "PREVIOUS_UI",
+      "old": "5aa97cc619a76fa0bb1239ddd1928627174f903bf61985e463081c49af2cec8c",
       "new": "5aa97cc619a76fa0bb1239ddd1928627174f903bf61985e463081c49af2cec8c",
       "bytes": 6117
     },
     {
       "path": "server/public/assets/index-7f94d62e.js",
-      "old": "PREVIOUS_UI",
+      "old": "7bac90e86bf3f37bc746cf4581af745f47d62374b1e74627ae7f2583c41b4e45",
       "new": "7bac90e86bf3f37bc746cf4581af745f47d62374b1e74627ae7f2583c41b4e45",
       "bytes": 2774
     },
     {
-      "path": "server/public/assets/index-80579fe7.js",
-      "old": "PREVIOUS_UI",
-      "new": "8e47700964ef6028ee44fe6543fadb2b27938baae785bfdffae646adce3d21d8",
-      "bytes": 1887
-    },
-    {
       "path": "server/public/assets/index-80a0c656.js",
-      "old": "PREVIOUS_UI",
+      "old": "a693d700426607589bff081bb2e46f8a42850c7da172cb6277d60c3356de9f45",
       "new": "a693d700426607589bff081bb2e46f8a42850c7da172cb6277d60c3356de9f45",
       "bytes": 21340
     },
     {
       "path": "server/public/assets/index-922a03ce.js",
-      "old": "PREVIOUS_UI",
+      "old": "4acc984d26b17400bbf355acc557c5b7e67974bf88d27df2633e844ea6aa51ab",
       "new": "4acc984d26b17400bbf355acc557c5b7e67974bf88d27df2633e844ea6aa51ab",
       "bytes": 10051
     },
     {
-      "path": "server/public/assets/index-929a53e0.js",
-      "old": "PREVIOUS_UI",
-      "new": "c4cca2643e99ab2f4ae25a59d033abf89db109784dd6bffc286fe146bc813667",
-      "bytes": 144788
+      "path": "server/public/assets/index-9440b09b.js",
+      "old": "ABSENT",
+      "new": "181318dc154c35ed7340ad6816d88b704136d530045b346e119b55b0a36a0bff",
+      "bytes": 143770
     },
     {
       "path": "server/public/assets/index-95886f42.js",
-      "old": "PREVIOUS_UI",
+      "old": "e0ec820a8f4697fe374ecdd9806524cc53f95c4110bb3f0d97bbe1cb21bf2a52",
       "new": "e0ec820a8f4697fe374ecdd9806524cc53f95c4110bb3f0d97bbe1cb21bf2a52",
       "bytes": 14781
     },
     {
       "path": "server/public/assets/index-9cdd41e6.js",
-      "old": "PREVIOUS_UI",
+      "old": "bea454eb7a8e3b39749af87952f606960bfa7afefbd78c058546c5d6a79aba8e",
       "new": "bea454eb7a8e3b39749af87952f606960bfa7afefbd78c058546c5d6a79aba8e",
       "bytes": 270485
     },
     {
-      "path": "server/public/assets/index-af685bdc.js",
-      "old": "PREVIOUS_UI",
-      "new": "5763d4ffb4ce5c4d9a05af5dba08bb35b0bed0b8539168241f1022133e8c60a0",
+      "path": "server/public/assets/index-9f1ca186.js",
+      "old": "ABSENT",
+      "new": "b9484851c6522c05b3dae6bb98be79fb7aeac0505e8a96627a7dbe6651ada28e",
       "bytes": 21513
     },
     {
-      "path": "server/public/assets/index-b8d75186.js",
-      "old": "PREVIOUS_UI",
-      "new": "bbaceaee16e0faa27211204b9f992375ac6b067ff7b37bbc04d2be17b7cad043",
-      "bytes": 206757
+      "path": "server/public/assets/index-9f86e261.js",
+      "old": "ABSENT",
+      "new": "59761560cb3f128d9e065a2fc5860f67dc2dfa47341e91c5679767cff3b4a412",
+      "bytes": 1887
     },
     {
       "path": "server/public/assets/index-baa9a636.js",
-      "old": "PREVIOUS_UI",
+      "old": "0dd9b12b3a514a9fb01a3f44aa9c16cb2bea6d35953e6bf20531f872ab280ca3",
       "new": "0dd9b12b3a514a9fb01a3f44aa9c16cb2bea6d35953e6bf20531f872ab280ca3",
       "bytes": 4965
     },
     {
       "path": "server/public/assets/index-bb08d6cc.js",
-      "old": "PREVIOUS_UI",
+      "old": "9ee34c077e38d11f422f4678784a0cbae7a4ff792fb80c009fec132843e263c1",
       "new": "9ee34c077e38d11f422f4678784a0cbae7a4ff792fb80c009fec132843e263c1",
       "bytes": 6475
     },
     {
       "path": "server/public/assets/index-be398718.js",
-      "old": "PREVIOUS_UI",
+      "old": "815295b220991492a090d63b9a3abffd0011fa4fe2c47fab7542f2cd413f7bc9",
       "new": "815295b220991492a090d63b9a3abffd0011fa4fe2c47fab7542f2cd413f7bc9",
       "bytes": 30652
     },
     {
       "path": "server/public/assets/index-bfe8df44.js",
-      "old": "PREVIOUS_UI",
+      "old": "e908876b3348beb1a71fca5643d20dff86535da44966c5bd9a0e2ae88dd8b9ad",
       "new": "e908876b3348beb1a71fca5643d20dff86535da44966c5bd9a0e2ae88dd8b9ad",
       "bytes": 21275
     },
     {
-      "path": "server/public/assets/index-c54117e8.js",
-      "old": "PREVIOUS_UI",
-      "new": "82f50c1e18442dbeeb0d23d2100135e87ee5ed6f9dd3b9b5ce2d85272dcf63b1",
-      "bytes": 16403
-    },
-    {
       "path": "server/public/assets/index-ca67c63a.js",
-      "old": "PREVIOUS_UI",
+      "old": "3cede0396e7f781fe8b5ed9494d8d5d21833bdfad33602f7c35b6ddaee05a900",
       "new": "3cede0396e7f781fe8b5ed9494d8d5d21833bdfad33602f7c35b6ddaee05a900",
       "bytes": 14339
     },
     {
       "path": "server/public/assets/index-cc66e3f6.js",
-      "old": "PREVIOUS_UI",
+      "old": "4aaaf10ee08398f37e8b2bd8c309596e63e96af77eae5ee38f5deb6d1a6a278a",
       "new": "4aaaf10ee08398f37e8b2bd8c309596e63e96af77eae5ee38f5deb6d1a6a278a",
       "bytes": 10379
     },
     {
       "path": "server/public/assets/index-d682236a.js",
-      "old": "PREVIOUS_UI",
+      "old": "9f7b5c785c4d6e3e59ec71a835921b7f6079e7724bd3a61d54c913c014637898",
       "new": "9f7b5c785c4d6e3e59ec71a835921b7f6079e7724bd3a61d54c913c014637898",
       "bytes": 953
     },
     {
       "path": "server/public/assets/index-d7cfd10a.js",
-      "old": "PREVIOUS_UI",
+      "old": "b5ae48cce8e13edfdef90024aa63fe2d5ff24cb449e8c938e2145cb89154eb38",
       "new": "b5ae48cce8e13edfdef90024aa63fe2d5ff24cb449e8c938e2145cb89154eb38",
       "bytes": 10073
     },
     {
       "path": "server/public/assets/index-db023ab3.js",
-      "old": "PREVIOUS_UI",
+      "old": "74d18b5f25ff474cabd0c2414a6415d8b42fb7ca362f6429c95e34dd1aa7557f",
       "new": "74d18b5f25ff474cabd0c2414a6415d8b42fb7ca362f6429c95e34dd1aa7557f",
       "bytes": 29768
     },
     {
       "path": "server/public/assets/index-db4ff0aa.js",
-      "old": "PREVIOUS_UI",
+      "old": "49f0c98a1ccefa19b26ba25a9bf1acec0e6eec8da6b545705cae66c5c5360401",
       "new": "49f0c98a1ccefa19b26ba25a9bf1acec0e6eec8da6b545705cae66c5c5360401",
       "bytes": 6846
     },
     {
+      "path": "server/public/assets/index-dc33780b.js",
+      "old": "ABSENT",
+      "new": "a3ecbd3de3c34d183b20107e60ceab381d5b2cae1b5eadd63eac09ac9e8daadf",
+      "bytes": 3749
+    },
+    {
       "path": "server/public/assets/index-e937cbe2.js",
-      "old": "PREVIOUS_UI",
+      "old": "97e928e8a61ca7f360006ec4c455ebdb984fcfd4c811f2f5dd2d727dbdd3ffe7",
       "new": "97e928e8a61ca7f360006ec4c455ebdb984fcfd4c811f2f5dd2d727dbdd3ffe7",
       "bytes": 8123
     },
     {
-      "path": "server/public/assets/index-eb4a64cb.js",
-      "old": "PREVIOUS_UI",
-      "new": "d0439cd01e60d06216f9f5acbf40ff58e8fad551733f34331abd291c7110f13c",
-      "bytes": 65786
-    },
-    {
       "path": "server/public/assets/index-eeabe010.js",
-      "old": "PREVIOUS_UI",
+      "old": "11d7b21536e82ef6addf811695113cfd6bf0e12493e10486e389589be944cf28",
       "new": "11d7b21536e82ef6addf811695113cfd6bf0e12493e10486e389589be944cf28",
       "bytes": 22613
     },
     {
-      "path": "server/public/assets/index-f3f4489e.js",
-      "old": "PREVIOUS_UI",
-      "new": "97105a84b8bd5e1d47da36d1d4946f4009418a1f599e2848b19aa94c2bdf4baf",
-      "bytes": 6228
+      "path": "server/public/assets/index-f23cab73.js",
+      "old": "ABSENT",
+      "new": "e98af092ab3810dc5fa4cd7edbcb20c2c417c3642de95610f99172ce7d89657b",
+      "bytes": 16403
     },
     {
       "path": "server/public/assets/index-f4c40c21.js",
-      "old": "PREVIOUS_UI",
+      "old": "7d48953906e7084532e0dcbf0cd8c541d16e67bc9b7c1faa435e09f03f9d1430",
       "new": "7d48953906e7084532e0dcbf0cd8c541d16e67bc9b7c1faa435e09f03f9d1430",
       "bytes": 1071
     },
     {
       "path": "server/public/assets/index-f6f4faa7.js",
-      "old": "PREVIOUS_UI",
+      "old": "079e46358dce6ea3daa9967887a0b609b4d15f01bb140ad2916278df831cde81",
       "new": "079e46358dce6ea3daa9967887a0b609b4d15f01bb140ad2916278df831cde81",
       "bytes": 7705
     },
     {
       "path": "server/public/assets/index-f958824d.js",
-      "old": "PREVIOUS_UI",
+      "old": "b72a6da7c3ba90e0a61d3e4dbe170c9c162a209e5349edf4bd1013c8a164e7fb",
       "new": "b72a6da7c3ba90e0a61d3e4dbe170c9c162a209e5349edf4bd1013c8a164e7fb",
       "bytes": 2926
     },
     {
       "path": "server/public/assets/index-fb0918ac.js",
-      "old": "PREVIOUS_UI",
+      "old": "0d86812ec183c92c181befa912086b1d238c899bb7555ee1692a4b0148fd3954",
       "new": "0d86812ec183c92c181befa912086b1d238c899bb7555ee1692a4b0148fd3954",
       "bytes": 800
     },
     {
+      "path": "server/public/assets/index-fe58f6aa.js",
+      "old": "ABSENT",
+      "new": "aa869fcd32829274e78f4ad95a75cf7daff5057ce647ffcf3bae51772fbb5c6f",
+      "bytes": 41844
+    },
+    {
       "path": "server/public/assets/moment-2b2a3311.js",
-      "old": "PREVIOUS_UI",
+      "old": "9dafc2534c8feaec5953522ddedf2e86ebe8bde1baf900f3f6c208a07c2680ba",
       "new": "9dafc2534c8feaec5953522ddedf2e86ebe8bde1baf900f3f6c208a07c2680ba",
       "bytes": 60861
     },
     {
       "path": "server/public/assets/openPdfWindow-0e624825.js",
-      "old": "PREVIOUS_UI",
+      "old": "2401bbf0a06a7483281031317cf777464ef92f10c37050ff1288228985187d8d",
       "new": "2401bbf0a06a7483281031317cf777464ef92f10c37050ff1288228985187d8d",
       "bytes": 548
     },
     {
       "path": "server/public/assets/ort.wasm.min-b9a9cd13.js",
-      "old": "PREVIOUS_UI",
+      "old": "8d4c55778303eeefba96f73b24d0f2fba82582bbdbbf60506430bd621437d0f3",
       "new": "8d4c55778303eeefba96f73b24d0f2fba82582bbdbbf60506430bd621437d0f3",
       "bytes": 142509
     },
     {
       "path": "server/public/assets/outlook-a9edbca3.js",
-      "old": "PREVIOUS_UI",
+      "old": "ed6f379bf0f775048f538566e3591727a0ad5a866b554d7f4c1f5cfa8744fc79",
       "new": "ed6f379bf0f775048f538566e3591727a0ad5a866b554d7f4c1f5cfa8744fc79",
       "bytes": 3100
     },
     {
       "path": "server/public/assets/pdfEvidenceDocument-3200c6c0.js",
-      "old": "PREVIOUS_UI",
+      "old": "f453e72d512322d56cb5f0e8a2b75f3249d7b0317047d81b6e8618f01bfb0aaa",
       "new": "f453e72d512322d56cb5f0e8a2b75f3249d7b0317047d81b6e8618f01bfb0aaa",
       "bytes": 396812
     },
     {
-      "path": "server/public/assets/PdfPageCanvas-4877ba58.js",
-      "old": "PREVIOUS_UI",
-      "new": "a2b50a62633fefc2cedc7a2e2c052c3fd59730fc85d4dd0480563ab3438a06e5",
+      "path": "server/public/assets/PdfPageCanvas-e587fe78.js",
+      "old": "ABSENT",
+      "new": "2ca4178b0f8e52054000478661f5e0c73408cf94700ecb78322c7607b1bc579f",
       "bytes": 3488
     },
     {
       "path": "server/public/assets/piper-o91UDS6e-0c78e94e.js",
-      "old": "PREVIOUS_UI",
+      "old": "fc74e8e9d353880ece492b14d184de009eddf49993455939a82e95fd12f5f355",
       "new": "fc74e8e9d353880ece492b14d184de009eddf49993455939a82e95fd12f5f355",
       "bytes": 89311
     },
     {
       "path": "server/public/assets/Plug-3a55e9a1.js",
-      "old": "PREVIOUS_UI",
+      "old": "bf56ce46f37b6d399ac652ec2b255f24a53377cbdbef29895313e28ffc7fad78",
       "new": "bf56ce46f37b6d399ac652ec2b255f24a53377cbdbef29895313e28ffc7fad78",
       "bytes": 3609
     },
     {
       "path": "server/public/assets/PlusCircle-2f7e7e8f.js",
-      "old": "PREVIOUS_UI",
+      "old": "1dc711434a9bee435aaa1939a0179c9db68f07d295e9b67c1c11412826fed863",
       "new": "1dc711434a9bee435aaa1939a0179c9db68f07d295e9b67c1c11412826fed863",
       "bytes": 2377
     },
     {
       "path": "server/public/assets/purify-65088aff.js",
-      "old": "PREVIOUS_UI",
+      "old": "d9ac5189975ce8428b07b31fc977512de25b9ec251e7e7c241cd2a245b83b37b",
       "new": "d9ac5189975ce8428b07b31fc977512de25b9ec251e7e7c241cd2a245b83b37b",
       "bytes": 1087942
     },
     {
       "path": "server/public/assets/react-beautiful-dnd.esm-375d6d5e.js",
-      "old": "PREVIOUS_UI",
+      "old": "102a249aa880332d0398e21f1eb4717b95a3511d822a65d408a7a37804714d5a",
       "new": "102a249aa880332d0398e21f1eb4717b95a3511d822a65d408a7a37804714d5a",
       "bytes": 113318
     },
     {
       "path": "server/public/assets/RunDetailPage-59f4fdcf.js",
-      "old": "PREVIOUS_UI",
+      "old": "7ec13c5ed45f369836b65402f0033609d2ac82f357c2b07ff2778f13abcdd46d",
       "new": "7ec13c5ed45f369836b65402f0033609d2ac82f357c2b07ff2778f13abcdd46d",
       "bytes": 15534
     },
     {
       "path": "server/public/assets/RunHistoryPage-00c8f074.js",
-      "old": "PREVIOUS_UI",
+      "old": "73585a097dd37632970d8a16624a4fe360b92c3f1a54ade3b376bf748226a304",
       "new": "73585a097dd37632970d8a16624a4fe360b92c3f1a54ade3b376bf748226a304",
       "bytes": 6463
     },
     {
       "path": "server/public/assets/schatQuiz-8e8313f2.js",
-      "old": "PREVIOUS_UI",
+      "old": "51acb1daaa768201a30b41ad05a5b6dbe5c42d92010da62b2d2340f204bf7f2f",
       "new": "51acb1daaa768201a30b41ad05a5b6dbe5c42d92010da62b2d2340f204bf7f2f",
       "bytes": 2169
     },
     {
       "path": "server/public/assets/SlidersHorizontal-0099d1f4.js",
-      "old": "PREVIOUS_UI",
+      "old": "886cedbeb667a2994404ca8ba1654cf55a358923028100cdf39867a81e351f8e",
       "new": "886cedbeb667a2994404ca8ba1654cf55a358923028100cdf39867a81e351f8e",
       "bytes": 2770
     },
     {
       "path": "server/public/assets/Stop-20eb5694.js",
-      "old": "PREVIOUS_UI",
+      "old": "da2b649fd6abbdd60d8d8e442782852896e1e2a1b1a78acc0922dd557543ffa1",
       "new": "da2b649fd6abbdd60d8d8e442782852896e1e2a1b1a78acc0922dd557543ffa1",
       "bytes": 1939
     },
     {
       "path": "server/public/assets/Trans-2de15289.js",
-      "old": "PREVIOUS_UI",
+      "old": "e47498a1001b12b88b9d9939ba5c4a2742651f0a85683981e84e1e1cd9d50d0d",
       "new": "e47498a1001b12b88b9d9939ba5c4a2742651f0a85683981e84e1e1cd9d50d0d",
       "bytes": 7447
     },
     {
       "path": "server/public/assets/truncate-59518678.js",
-      "old": "PREVIOUS_UI",
+      "old": "57dd43852f7ce419caaaaa83940424157711cd7513b5125e17cf478ff748c5c8",
       "new": "57dd43852f7ce419caaaaa83940424157711cd7513b5125e17cf478ff748c5c8",
       "bytes": 724
     },
     {
       "path": "server/public/assets/usePolling-2af943ba.js",
-      "old": "PREVIOUS_UI",
+      "old": "4a7303a8ae02966957244849253c103449ce1c49329054913f1c00dc23f4ae64",
       "new": "4a7303a8ae02966957244849253c103449ce1c49329054913f1c00dc23f4ae64",
       "bytes": 2584
     },
     {
       "path": "server/public/assets/voices_static-D_OtJDHM-5cdb0950.js",
-      "old": "PREVIOUS_UI",
+      "old": "997a828ad2345ff56ffd892271484458d7876f51bc8bba3b4d4ca76444344395",
       "new": "997a828ad2345ff56ffd892271484458d7876f51bc8bba3b4d4ca76444344395",
       "bytes": 96828
     },
     {
       "path": "server/public/assets/WarningCircle-a3a8880b.js",
-      "old": "PREVIOUS_UI",
+      "old": "0a414d247de269818d0d1ba746b4c53a531667d8f1c42685b64ac905a6b31a03",
       "new": "0a414d247de269818d0d1ba746b4c53a531667d8f1c42685b64ac905a6b31a03",
       "bytes": 3834
     },
     {
       "path": "server/public/assets/worker-3d560ff5.js",
-      "old": "PREVIOUS_UI",
+      "old": "5d2efccb19b1931bc3a379445fd3403bce163c1da81e93ab0393818e58841e68",
       "new": "5d2efccb19b1931bc3a379445fd3403bce163c1da81e93ab0393818e58841e68",
       "bytes": 17647
     },
     {
       "path": "server/public/assets/XCircle-160bbef7.js",
-      "old": "PREVIOUS_UI",
+      "old": "4118ac56a612d62dfad639532b0ad82bf263a6881d1a92fddb3523d57b6e93a6",
       "new": "4118ac56a612d62dfad639532b0ad82bf263a6881d1a92fddb3523d57b6e93a6",
       "bytes": 7342
     },
     {
       "path": "server/public/azure.png",
-      "old": "PREVIOUS_UI",
+      "old": "0b70cf5b364ac3257fedf3d8290e7718aecd74ac9fc74e3b7511d736f113d1b6",
       "new": "0b70cf5b364ac3257fedf3d8290e7718aecd74ac9fc74e3b7511d736f113d1b6",
       "bytes": 34705
     },
     {
       "path": "server/public/baidu.png",
-      "old": "PREVIOUS_UI",
+      "old": "edbfc7b97d9b76d585db73250eb23a6ed133dbbcdeb404bea7f849e6a726409a",
       "new": "edbfc7b97d9b76d585db73250eb23a6ed133dbbcdeb404bea7f849e6a726409a",
       "bytes": 40238
     },
     {
       "path": "server/public/bedrock.png",
-      "old": "PREVIOUS_UI",
+      "old": "eb5d2fdefb02a76ccda8ead5e1f1890f83501615de27113f891103676fb239cd",
       "new": "eb5d2fdefb02a76ccda8ead5e1f1890f83501615de27113f891103676fb239cd",
       "bytes": 57786
     },
     {
       "path": "server/public/bg.png",
-      "old": "PREVIOUS_UI",
+      "old": "bf2dcc15bbf1974caac8613e910a872364ab75900efaab31da033cedef7d0c28",
       "new": "bf2dcc15bbf1974caac8613e910a872364ab75900efaab31da033cedef7d0c28",
       "bytes": 336523
     },
     {
       "path": "server/public/bing.png",
-      "old": "PREVIOUS_UI",
+      "old": "959f5cb9722e8ef7bd9d3350f522cd47be9bf0c085c28fd803a1d093a2c97ef3",
       "new": "959f5cb9722e8ef7bd9d3350f522cd47be9bf0c085c28fd803a1d093a2c97ef3",
       "bytes": 75208
     },
     {
       "path": "server/public/brave.png",
-      "old": "PREVIOUS_UI",
+      "old": "9612c1be9174ea1563ac8ba6a4afc99e1ba62a4ed4b3ddab59d7f9b4a5814467",
       "new": "9612c1be9174ea1563ac8ba6a4afc99e1ba62a4ed4b3ddab59d7f9b4a5814467",
       "bytes": 23531
     },
     {
       "path": "server/public/cerebras.png",
-      "old": "PREVIOUS_UI",
+      "old": "236886e9c68bf34c52a7e2ae78d6f92b964f350e8f09befc4fac4334f3535b91",
       "new": "236886e9c68bf34c52a7e2ae78d6f92b964f350e8f09befc4fac4334f3535b91",
       "bytes": 32571
     },
     {
       "path": "server/public/cohere.png",
-      "old": "PREVIOUS_UI",
+      "old": "14e85cd1b0be617db63843e97f9501e24f9ace1dcbf8228e629388b72c91103d",
       "new": "14e85cd1b0be617db63843e97f9501e24f9ace1dcbf8228e629388b72c91103d",
       "bytes": 142073
     },
     {
       "path": "server/public/cometapi.png",
-      "old": "PREVIOUS_UI",
+      "old": "8eaf77af20cbb484722aead85539e08ac88a3dd020922e028756ba3f90b02618",
       "new": "8eaf77af20cbb484722aead85539e08ac88a3dd020922e028756ba3f90b02618",
       "bytes": 23847
     },
     {
       "path": "server/public/crw.png",
-      "old": "PREVIOUS_UI",
+      "old": "25c631be00d411c710a91ad227f91ea8d0390766fe80ef573a7aa087184ef43d",
       "new": "25c631be00d411c710a91ad227f91ea8d0390766fe80ef573a7aa087184ef43d",
       "bytes": 39472
     },
     {
       "path": "server/public/deepgram.png",
-      "old": "PREVIOUS_UI",
+      "old": "d19c6deaa6f6647e75a681512f47e7f6af39f4cc1b88613bd5fbd243d5bd51b2",
       "new": "d19c6deaa6f6647e75a681512f47e7f6af39f4cc1b88613bd5fbd243d5bd51b2",
       "bytes": 49751
     },
     {
       "path": "server/public/deepseek.png",
-      "old": "PREVIOUS_UI",
+      "old": "58153e0400f5312323a36895d84f717cada9a98e8a4facac0ba2116ce004b399",
       "new": "58153e0400f5312323a36895d84f717cada9a98e8a4facac0ba2116ce004b399",
       "bytes": 30205
     },
     {
       "path": "server/public/duckduckgo.png",
-      "old": "PREVIOUS_UI",
+      "old": "1f9944c4fdac089ad6683b3b9534e15a49a5071e68544c6cc48cd302ef31e4cd",
       "new": "1f9944c4fdac089ad6683b3b9534e15a49a5071e68544c6cc48cd302ef31e4cd",
       "bytes": 223522
     },
     {
       "path": "server/public/elevenlabs.png",
-      "old": "PREVIOUS_UI",
+      "old": "bcc5b2b8a276a71e9e084c226c8c2c2a9c9a86d295b3daef6ae3ff27bb2f8a50",
       "new": "bcc5b2b8a276a71e9e084c226c8c2c2a9c9a86d295b3daef6ae3ff27bb2f8a50",
       "bytes": 6422
     },
     {
       "path": "server/public/embed/anythingllm-chat-widget.min.css",
-      "old": "PREVIOUS_UI",
+      "old": "d1fb1733044c923908cbbf839897fcced3ee5bd9c6ce066ca35822c79b7a5937",
       "new": "d1fb1733044c923908cbbf839897fcced3ee5bd9c6ce066ca35822c79b7a5937",
       "bytes": 13274
     },
     {
       "path": "server/public/embed/anythingllm-chat-widget.min.js",
-      "old": "PREVIOUS_UI",
+      "old": "c8dda24fa71ae978995eb532be44bfe80320d26257e50a899f0d15865ad82d37",
       "new": "c8dda24fa71ae978995eb532be44bfe80320d26257e50a899f0d15865ad82d37",
       "bytes": 662244
     },
     {
       "path": "server/public/exa.png",
-      "old": "PREVIOUS_UI",
+      "old": "ec404001432e82b3f5697075cf8d98a8a0fb496bd06866e0ede11b151b71571e",
       "new": "ec404001432e82b3f5697075cf8d98a8a0fb496bd06866e0ede11b151b71571e",
       "bytes": 41868
     },
     {
       "path": "server/public/favicon.ico",
-      "old": "PREVIOUS_UI",
-      "new": "711098fce0dd2dd204c988d061b66bb99e8748ee59b3a051fd70c694606ab6d7",
-      "bytes": 3755
+      "old": "711098fce0dd2dd204c988d061b66bb99e8748ee59b3a051fd70c694606ab6d7",
+      "new": "e8386f7c3e0d77a1594505e2f57e3d40c53790792bc0791391c3d204610b4570",
+      "bytes": 4286
     },
     {
       "path": "server/public/favicon.png",
-      "old": "PREVIOUS_UI",
-      "new": "25f6c77a078604831545a24d82a567d8e9dde967bee29307a85bb16fe79aad67",
-      "bytes": 9018
+      "old": "25f6c77a078604831545a24d82a567d8e9dde967bee29307a85bb16fe79aad67",
+      "new": "538d36ef4217492336c50fb0dd0f6c1fe0c9010cc7c20991b4bda27ce3809fc4",
+      "bytes": 3624
     },
     {
       "path": "server/public/file-system.png",
-      "old": "PREVIOUS_UI",
+      "old": "ef98d73d0690e1aacee12b6d3420cb466fda7cf8ee950327b8c185fd42d6a3e5",
       "new": "ef98d73d0690e1aacee12b6d3420cb466fda7cf8ee950327b8c185fd42d6a3e5",
       "bytes": 163665
     },
     {
       "path": "server/public/fonts/PlusJakartaSans.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "e493fee2b67aed27c39f8eea876209ffc702dd4758b8fac868ffaea600abb576",
       "new": "e493fee2b67aed27c39f8eea876209ffc702dd4758b8fac868ffaea600abb576",
       "bytes": 176144
     },
     {
       "path": "server/public/foundry-local.png",
-      "old": "PREVIOUS_UI",
+      "old": "633c8a45a9654d2997fbf198ad7cbed11364b35871a9669838124af098190ed8",
       "new": "633c8a45a9654d2997fbf198ad7cbed11364b35871a9669838124af098190ed8",
       "bytes": 18705
     },
     {
       "path": "server/public/gemini.png",
-      "old": "PREVIOUS_UI",
+      "old": "e28c949adfc20f612e3f15323acb2cf3b728a5cbed4c60c9500bb710021af053",
       "new": "e28c949adfc20f612e3f15323acb2cf3b728a5cbed4c60c9500bb710021af053",
       "bytes": 26348
     },
     {
       "path": "server/public/generate-charts.png",
-      "old": "PREVIOUS_UI",
+      "old": "e17b0f2b5974df12c2e3270f242b9ae5659762c1aa633ad6c30739a8ad2d96e8",
       "new": "e17b0f2b5974df12c2e3270f242b9ae5659762c1aa633ad6c30739a8ad2d96e8",
       "bytes": 173315
     },
     {
       "path": "server/public/generate-image.png",
-      "old": "PREVIOUS_UI",
+      "old": "f178c67396b620c1b652535fc2999de3d052e7cc9b1845a2eb01d374bb0f6a77",
       "new": "f178c67396b620c1b652535fc2999de3d052e7cc9b1845a2eb01d374bb0f6a77",
       "bytes": 168813
     },
     {
       "path": "server/public/generate-save-files.png",
-      "old": "PREVIOUS_UI",
+      "old": "35bf9d63fda2fd9bb19ca8fb758f6f1ca8d8b4fc9a705a569d4a5e5caa06c6b7",
       "new": "35bf9d63fda2fd9bb19ca8fb758f6f1ca8d8b4fc9a705a569d4a5e5caa06c6b7",
       "bytes": 176165
     },
     {
       "path": "server/public/generic-openai.png",
-      "old": "PREVIOUS_UI",
+      "old": "e1f6304f93660fb1dc450878728dc28d9aa1e0e626a8dca0786c0a1b3eaf8597",
       "new": "e1f6304f93660fb1dc450878728dc28d9aa1e0e626a8dca0786c0a1b3eaf8597",
       "bytes": 29556
     },
     {
       "path": "server/public/giteeai.png",
-      "old": "PREVIOUS_UI",
+      "old": "e7f0dad0a43aeb2c26ccc0747c655c5342c166e02ec240f2b1a342a5dca526f7",
       "new": "e7f0dad0a43aeb2c26ccc0747c655c5342c166e02ec240f2b1a342a5dca526f7",
       "bytes": 5765
     },
     {
       "path": "server/public/github-dark.css",
-      "old": "PREVIOUS_UI",
+      "old": "a597b77cebd36d2d2a00f9a3a63322c48a69a0cbc0fdaf59fba0630347ba988e",
       "new": "a597b77cebd36d2d2a00f9a3a63322c48a69a0cbc0fdaf59fba0630347ba988e",
       "bytes": 1316
     },
     {
       "path": "server/public/github.css",
-      "old": "PREVIOUS_UI",
+      "old": "5d2a3955290b7c0abb1195598cfe1fa66213405d0a5d8229a77a7583780fb451",
       "new": "5d2a3955290b7c0abb1195598cfe1fa66213405d0a5d8229a77a7583780fb451",
       "bytes": 3323
     },
     {
       "path": "server/public/gmail.png",
-      "old": "PREVIOUS_UI",
+      "old": "1dc4fccac0e16fb9e802dbcdf44d911939aef0654dccfe77cbb1ddc81ab5d608",
       "new": "1dc4fccac0e16fb9e802dbcdf44d911939aef0654dccfe77cbb1ddc81ab5d608",
       "bytes": 21933
     },
     {
       "path": "server/public/google-calendar.png",
-      "old": "PREVIOUS_UI",
+      "old": "dbd39e5dc933242a4f81c24a66afd54339398ca8d007ed48546126843db23a2a",
       "new": "dbd39e5dc933242a4f81c24a66afd54339398ca8d007ed48546126843db23a2a",
       "bytes": 12854
     },
     {
       "path": "server/public/gplay-badge.svg",
-      "old": "PREVIOUS_UI",
+      "old": "4ffa4c7edd2f10b297ca4de2131eddaa00d03b2278d1e178fe512920d824ca34",
       "new": "4ffa4c7edd2f10b297ca4de2131eddaa00d03b2278d1e178fe512920d824ca34",
       "bytes": 5078
     },
     {
       "path": "server/public/index.css",
-      "old": "PREVIOUS_UI",
-      "new": "8137fd6a77154806539d8ae611827e43a1ea11fea2902229e56a12a3dfdc9720",
-      "bytes": 330030
+      "old": "8137fd6a77154806539d8ae611827e43a1ea11fea2902229e56a12a3dfdc9720",
+      "new": "c7330293e1470c64968c32bfcc011f21f5734df4b6f1303be55612b9420acf63",
+      "bytes": 330351
     },
     {
       "path": "server/public/index.js",
-      "old": "PREVIOUS_UI",
-      "new": "db2b05b15af059e81813a189061c8ed71bfa7fd1a415a7fbc0060f0715294977",
-      "bytes": 3486289
+      "old": "db2b05b15af059e81813a189061c8ed71bfa7fd1a415a7fbc0060f0715294977",
+      "new": "ccd4ba5362cb9c5c23f3d84bd68c6b2b2c5d30556b8711cd3d00c82f97759edc",
+      "bytes": 3486267
     },
     {
       "path": "server/public/index2.css",
-      "old": "PREVIOUS_UI",
+      "old": "2cbf3d21d16f291c157ccbf44a1d72dcfcabbc82c75063117bbd65408b6d1292",
       "new": "2cbf3d21d16f291c157ccbf44a1d72dcfcabbc82c75063117bbd65408b6d1292",
       "bytes": 9590
     },
     {
       "path": "server/public/index3.css",
-      "old": "PREVIOUS_UI",
+      "old": "7c0dc2cec6e9c0e6cab6a84b12ef8ca42c625a154986d69c76c5c80c617a7afe",
       "new": "7c0dc2cec6e9c0e6cab6a84b12ef8ca42c625a154986d69c76c5c80c617a7afe",
       "bytes": 27826
     },
     {
       "path": "server/public/KaTeX_AMS-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
       "new": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
       "bytes": 63632
     },
     {
       "path": "server/public/KaTeX_AMS-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
       "new": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
       "bytes": 33516
     },
     {
       "path": "server/public/KaTeX_AMS-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
       "new": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
       "bytes": 28076
     },
     {
       "path": "server/public/KaTeX_Caligraphic-Bold.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
       "new": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
       "bytes": 12368
     },
     {
       "path": "server/public/KaTeX_Caligraphic-Bold.woff",
-      "old": "PREVIOUS_UI",
+      "old": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
       "new": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
       "bytes": 7716
     },
     {
       "path": "server/public/KaTeX_Caligraphic-Bold.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
       "new": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
       "bytes": 6912
     },
     {
       "path": "server/public/KaTeX_Caligraphic-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
       "new": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
       "bytes": 12344
     },
     {
       "path": "server/public/KaTeX_Caligraphic-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
       "new": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
       "bytes": 7656
     },
     {
       "path": "server/public/KaTeX_Caligraphic-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
       "new": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
       "bytes": 6908
     },
     {
       "path": "server/public/KaTeX_Fraktur-Bold.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
       "new": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
       "bytes": 19584
     },
     {
       "path": "server/public/KaTeX_Fraktur-Bold.woff",
-      "old": "PREVIOUS_UI",
+      "old": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
       "new": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
       "bytes": 13296
     },
     {
       "path": "server/public/KaTeX_Fraktur-Bold.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
       "new": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
       "bytes": 11348
     },
     {
       "path": "server/public/KaTeX_Fraktur-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
       "new": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
       "bytes": 19572
     },
     {
       "path": "server/public/KaTeX_Fraktur-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
       "new": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
       "bytes": 13208
     },
     {
       "path": "server/public/KaTeX_Fraktur-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
       "new": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
       "bytes": 11316
     },
     {
       "path": "server/public/KaTeX_Main-Bold.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
       "new": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
       "bytes": 51336
     },
     {
       "path": "server/public/KaTeX_Main-Bold.woff",
-      "old": "PREVIOUS_UI",
+      "old": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
       "new": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
       "bytes": 29912
     },
     {
       "path": "server/public/KaTeX_Main-Bold.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
       "new": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
       "bytes": 25324
     },
     {
       "path": "server/public/KaTeX_Main-BoldItalic.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
       "new": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
       "bytes": 32968
     },
     {
       "path": "server/public/KaTeX_Main-BoldItalic.woff",
-      "old": "PREVIOUS_UI",
+      "old": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
       "new": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
       "bytes": 19412
     },
     {
       "path": "server/public/KaTeX_Main-BoldItalic.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
       "new": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
       "bytes": 16780
     },
     {
       "path": "server/public/KaTeX_Main-Italic.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
       "new": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
       "bytes": 33580
     },
     {
       "path": "server/public/KaTeX_Main-Italic.woff",
-      "old": "PREVIOUS_UI",
+      "old": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
       "new": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
       "bytes": 19676
     },
     {
       "path": "server/public/KaTeX_Main-Italic.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
       "new": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
       "bytes": 16988
     },
     {
       "path": "server/public/KaTeX_Main-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
       "new": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
       "bytes": 53580
     },
     {
       "path": "server/public/KaTeX_Main-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
       "new": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
       "bytes": 30772
     },
     {
       "path": "server/public/KaTeX_Main-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
       "new": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
       "bytes": 26272
     },
     {
       "path": "server/public/KaTeX_Math-BoldItalic.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
       "new": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
       "bytes": 31196
     },
     {
       "path": "server/public/KaTeX_Math-BoldItalic.woff",
-      "old": "PREVIOUS_UI",
+      "old": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
       "new": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
       "bytes": 18668
     },
     {
       "path": "server/public/KaTeX_Math-BoldItalic.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
       "new": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
       "bytes": 16400
     },
     {
       "path": "server/public/KaTeX_Math-Italic.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
       "new": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
       "bytes": 31308
     },
     {
       "path": "server/public/KaTeX_Math-Italic.woff",
-      "old": "PREVIOUS_UI",
+      "old": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
       "new": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
       "bytes": 18748
     },
     {
       "path": "server/public/KaTeX_Math-Italic.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
       "new": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
       "bytes": 16440
     },
     {
       "path": "server/public/KaTeX_SansSerif-Bold.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
       "new": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
       "bytes": 24504
     },
     {
       "path": "server/public/KaTeX_SansSerif-Bold.woff",
-      "old": "PREVIOUS_UI",
+      "old": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
       "new": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
       "bytes": 14408
     },
     {
       "path": "server/public/KaTeX_SansSerif-Bold.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
       "new": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
       "bytes": 12216
     },
     {
       "path": "server/public/KaTeX_SansSerif-Italic.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
       "new": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
       "bytes": 22364
     },
     {
       "path": "server/public/KaTeX_SansSerif-Italic.woff",
-      "old": "PREVIOUS_UI",
+      "old": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
       "new": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
       "bytes": 14112
     },
     {
       "path": "server/public/KaTeX_SansSerif-Italic.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
       "new": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
       "bytes": 12028
     },
     {
       "path": "server/public/KaTeX_SansSerif-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
       "new": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
       "bytes": 19436
     },
     {
       "path": "server/public/KaTeX_SansSerif-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
       "new": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
       "bytes": 12316
     },
     {
       "path": "server/public/KaTeX_SansSerif-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
       "new": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
       "bytes": 10344
     },
     {
       "path": "server/public/KaTeX_Script-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
       "new": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
       "bytes": 16648
     },
     {
       "path": "server/public/KaTeX_Script-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
       "new": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
       "bytes": 10588
     },
     {
       "path": "server/public/KaTeX_Script-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
       "new": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
       "bytes": 9644
     },
     {
       "path": "server/public/KaTeX_Size1-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
       "new": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
       "bytes": 12228
     },
     {
       "path": "server/public/KaTeX_Size1-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
       "new": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
       "bytes": 6496
     },
     {
       "path": "server/public/KaTeX_Size1-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
       "new": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
       "bytes": 5468
     },
     {
       "path": "server/public/KaTeX_Size2-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
       "new": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
       "bytes": 11508
     },
     {
       "path": "server/public/KaTeX_Size2-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
       "new": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
       "bytes": 6188
     },
     {
       "path": "server/public/KaTeX_Size2-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
       "new": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
       "bytes": 5208
     },
     {
       "path": "server/public/KaTeX_Size3-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
       "new": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
       "bytes": 7588
     },
     {
       "path": "server/public/KaTeX_Size3-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
       "new": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
       "bytes": 4420
     },
     {
       "path": "server/public/KaTeX_Size4-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
       "new": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
       "bytes": 10364
     },
     {
       "path": "server/public/KaTeX_Size4-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
       "new": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
       "bytes": 5980
     },
     {
       "path": "server/public/KaTeX_Size4-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
       "new": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
       "bytes": 4928
     },
     {
       "path": "server/public/KaTeX_Typewriter-Regular.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
       "new": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
       "bytes": 27556
     },
     {
       "path": "server/public/KaTeX_Typewriter-Regular.woff",
-      "old": "PREVIOUS_UI",
+      "old": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
       "new": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
       "bytes": 16028
     },
     {
       "path": "server/public/KaTeX_Typewriter-Regular.woff2",
-      "old": "PREVIOUS_UI",
+      "old": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
       "new": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
       "bytes": 13568
     },
     {
       "path": "server/public/keenable.png",
-      "old": "PREVIOUS_UI",
+      "old": "632b1e9ab09742b177f9c0cbd5a22727e30666f377be7d6b422db9e8c5de0b4f",
       "new": "632b1e9ab09742b177f9c0cbd5a22727e30666f377be7d6b422db9e8c5de0b4f",
       "bytes": 10965
     },
     {
       "path": "server/public/koboldcpp.png",
-      "old": "PREVIOUS_UI",
+      "old": "70f72787b711dffc7859f18600504780a4d605120ccdc4397e2b7fd3aae2b79d",
       "new": "70f72787b711dffc7859f18600504780a4d605120ccdc4397e2b7fd3aae2b79d",
       "bytes": 7110
     },
     {
       "path": "server/public/kokoro.png",
-      "old": "PREVIOUS_UI",
+      "old": "112d8308758625d1a5eed92396683931350498691109a621e3e114d2cd367478",
       "new": "112d8308758625d1a5eed92396683931350498691109a621e3e114d2cd367478",
       "bytes": 14368
     },
     {
       "path": "server/public/lancedb.png",
-      "old": "PREVIOUS_UI",
+      "old": "8eaf4e92506b5da78dcb68533f6a03e91037054ae7b2d506e0fe38048b688b02",
       "new": "8eaf4e92506b5da78dcb68533f6a03e91037054ae7b2d506e0fe38048b688b02",
       "bytes": 14987
     },
     {
       "path": "server/public/lemonade.png",
-      "old": "PREVIOUS_UI",
+      "old": "bea1a3f7e56820a85eaf2e1c07db987bbd27f30eefd147806c072542c0e72efb",
       "new": "bea1a3f7e56820a85eaf2e1c07db987bbd27f30eefd147806c072542c0e72efb",
       "bytes": 50563
     },
     {
       "path": "server/public/litellm.png",
-      "old": "PREVIOUS_UI",
+      "old": "d731f9e65442e5b3cbbcb34fc60f89637589be5c1930d966c31dac8d00c30b1d",
       "new": "d731f9e65442e5b3cbbcb34fc60f89637589be5c1930d966c31dac8d00c30b1d",
       "bytes": 50535
     },
     {
       "path": "server/public/llmman.png",
-      "old": "PREVIOUS_UI",
+      "old": "e52a3f498b157347e170d946517e9649e8f1d6807cb13dba7065d6fe033576d8",
       "new": "e52a3f498b157347e170d946517e9649e8f1d6807cb13dba7065d6fe033576d8",
       "bytes": 63773
     },
     {
       "path": "server/public/lmstudio.png",
-      "old": "PREVIOUS_UI",
+      "old": "172a598a13302b217afbf58cfb2dbb5cda8951198dc921792a4d930ee3413fc8",
       "new": "172a598a13302b217afbf58cfb2dbb5cda8951198dc921792a4d930ee3413fc8",
       "bytes": 77912
     },
     {
       "path": "server/public/localai.png",
-      "old": "PREVIOUS_UI",
+      "old": "8a3d8735362b3b3fcb8d4b7902b09156ac3aa94d62e6c165c1519b2dde492c6e",
       "new": "8a3d8735362b3b3fcb8d4b7902b09156ac3aa94d62e6c165c1519b2dde492c6e",
       "bytes": 177825
     },
     {
       "path": "server/public/manifest.json",
-      "old": "PREVIOUS_UI",
+      "old": "7805e1f68a9313a883ec1f4cb25fe0381e84d3a8082980e4c061f55679ecc6fb",
       "new": "7805e1f68a9313a883ec1f4cb25fe0381e84d3a8082980e4c061f55679ecc6fb",
       "bytes": 220
     },
     {
       "path": "server/public/mcp-logo.svg",
-      "old": "PREVIOUS_UI",
+      "old": "0882baeddc1ff4a15ab6e782da3d30a91db936baf0edf42f42bed099b6b837a4",
       "new": "0882baeddc1ff4a15ab6e782da3d30a91db936baf0edf42f42bed099b6b837a4",
       "bytes": 584
     },
     {
       "path": "server/public/milvus.png",
-      "old": "PREVIOUS_UI",
+      "old": "859aae6158151fdf97c36381f85c0b094926d8e12857a41eadf8237bc9154ac6",
       "new": "859aae6158151fdf97c36381f85c0b094926d8e12857a41eadf8237bc9154ac6",
       "bytes": 4250
     },
     {
       "path": "server/public/minimax.png",
-      "old": "PREVIOUS_UI",
+      "old": "2ad56ff4d46a37f27145df5ed0b86eaa152e9d47da37c6b58cbc28adfe3e9ff7",
       "new": "2ad56ff4d46a37f27145df5ed0b86eaa152e9d47da37c6b58cbc28adfe3e9ff7",
       "bytes": 31082
     },
     {
       "path": "server/public/mistral.jpeg",
-      "old": "PREVIOUS_UI",
+      "old": "7617df594a20598dd536ca2d8bfd3dc4c61582576b8f4a001c122c0e25f1ee88",
       "new": "7617df594a20598dd536ca2d8bfd3dc4c61582576b8f4a001c122c0e25f1ee88",
       "bytes": 4542
     },
     {
       "path": "server/public/moonshotai.png",
-      "old": "PREVIOUS_UI",
+      "old": "df8f99700b245d10599c098e53b25ce29e0af060841df0067a8ee1c4303fac80",
       "new": "df8f99700b245d10599c098e53b25ce29e0af060841df0067a8ee1c4303fac80",
       "bytes": 52334
     },
     {
       "path": "server/public/mssql.png",
-      "old": "PREVIOUS_UI",
+      "old": "9b464afe3d1c737f660d6555d80fdabc7644972ba051ea0843df2024121a4e9d",
       "new": "9b464afe3d1c737f660d6555d80fdabc7644972ba051ea0843df2024121a4e9d",
       "bytes": 38612
     },
     {
       "path": "server/public/mysql.png",
-      "old": "PREVIOUS_UI",
+      "old": "4dc2eee678b4f829959b427a68399600370d0de1a3876054a8487ab4e9d6549e",
       "new": "4dc2eee678b4f829959b427a68399600370d0de1a3876054a8487ab4e9d6549e",
       "bytes": 12971
     },
     {
       "path": "server/public/nvidia-nim.png",
-      "old": "PREVIOUS_UI",
+      "old": "43bb33af82aa0529fb2458acd866ee6a40a3effda54173587262119b621a4d8f",
       "new": "43bb33af82aa0529fb2458acd866ee6a40a3effda54173587262119b621a4d8f",
       "bytes": 25969
     },
     {
       "path": "server/public/ollama.png",
-      "old": "PREVIOUS_UI",
+      "old": "7dea0e3d9333a4e131d16c8af4f0c25a1c2bfb6a9f05baa9efcb8d9dfd114094",
       "new": "7dea0e3d9333a4e131d16c8af4f0c25a1c2bfb6a9f05baa9efcb8d9dfd114094",
       "bytes": 23630
     },
     {
       "path": "server/public/omlx.png",
-      "old": "PREVIOUS_UI",
+      "old": "230d72a561e1384cc2d3a4a64b23bd70a301f38328917cafd3c5f1af2fa59e53",
       "new": "230d72a561e1384cc2d3a4a64b23bd70a301f38328917cafd3c5f1af2fa59e53",
       "bytes": 15408
     },
     {
       "path": "server/public/openai.png",
-      "old": "PREVIOUS_UI",
+      "old": "702c1dd3d2231a61286977bded865bca4e31f5193ed71cf54bd48364a1da6b99",
       "new": "702c1dd3d2231a61286977bded865bca4e31f5193ed71cf54bd48364a1da6b99",
       "bytes": 22744
     },
     {
       "path": "server/public/openrouter.jpeg",
-      "old": "PREVIOUS_UI",
+      "old": "6bdb8156eab82c0bbcd5f0a0c49b49c156e85a01d4eb67d803a6c0470e5d75e7",
       "new": "6bdb8156eab82c0bbcd5f0a0c49b49c156e85a01d4eb67d803a6c0470e5d75e7",
       "bytes": 6366
     },
     {
       "path": "server/public/outlook.png",
-      "old": "PREVIOUS_UI",
+      "old": "f5c1123d0599a17e215dd65ea64cf2dcefcbd700fa9d5ca437afe8b81406ee1b",
       "new": "f5c1123d0599a17e215dd65ea64cf2dcefcbd700fa9d5ca437afe8b81406ee1b",
       "bytes": 39393
     },
     {
       "path": "server/public/pdf.worker.min.mjs",
-      "old": "PREVIOUS_UI",
+      "old": "d3121a6e99b3fbace0ab94574dc0d7353ad1da664e59fa77a2d8b80ee93c48e1",
       "new": "d3121a6e99b3fbace0ab94574dc0d7353ad1da664e59fa77a2d8b80ee93c48e1",
       "bytes": 1410676
     },
     {
       "path": "server/public/perplexity.png",
-      "old": "PREVIOUS_UI",
+      "old": "916ad5d0a4cc13c81b79db4e8773eb879b6763917438e76ef7d8b14ede4b3201",
       "new": "916ad5d0a4cc13c81b79db4e8773eb879b6763917438e76ef7d8b14ede4b3201",
       "bytes": 15863
     },
     {
       "path": "server/public/pgvector.png",
-      "old": "PREVIOUS_UI",
+      "old": "22cfbcfebcde305f1e0e8ab67bde0b54b8eff154874c2e3c5cf7b4bf77d9bcfd",
       "new": "22cfbcfebcde305f1e0e8ab67bde0b54b8eff154874c2e3c5cf7b4bf77d9bcfd",
       "bytes": 47152
     },
     {
       "path": "server/public/piper.png",
-      "old": "PREVIOUS_UI",
+      "old": "e49138fbc3768b38afac1280e4968e9444fb0240bc8e1d66e5e819e2918da82d",
       "new": "e49138fbc3768b38afac1280e4968e9444fb0240bc8e1d66e5e819e2918da82d",
       "bytes": 11283
     },
     {
       "path": "server/public/PlusJakartaSans.ttf",
-      "old": "PREVIOUS_UI",
+      "old": "e493fee2b67aed27c39f8eea876209ffc702dd4758b8fac868ffaea600abb576",
       "new": "e493fee2b67aed27c39f8eea876209ffc702dd4758b8fac868ffaea600abb576",
       "bytes": 176144
     },
     {
       "path": "server/public/privatemode.png",
-      "old": "PREVIOUS_UI",
+      "old": "afc5a67011bfe955c784f53126d78034cc61b89e5aa4fe42d56f4b1e6b2dfd0d",
       "new": "afc5a67011bfe955c784f53126d78034cc61b89e5aa4fe42d56f4b1e6b2dfd0d",
       "bytes": 9454
     },
     {
       "path": "server/public/qdrant.png",
-      "old": "PREVIOUS_UI",
+      "old": "e18114425eaaca68ad01d7ec8638f14ced4d198cec04a2641d7dc945f61cd615",
       "new": "e18114425eaaca68ad01d7ec8638f14ced4d198cec04a2641d7dc945f61cd615",
       "bytes": 15073
     },
     {
       "path": "server/public/rag-memory.png",
-      "old": "PREVIOUS_UI",
+      "old": "07f1268ddf505221f1abd695b42ec8eb9e33c436fb6a65738aed1ec61075af76",
       "new": "07f1268ddf505221f1abd695b42ec8eb9e33c436fb6a65738aed1ec61075af76",
       "bytes": 174685
     },
     {
       "path": "server/public/robots.txt",
-      "old": "PREVIOUS_UI",
+      "old": "efdb5938a9736727f5cce2b60355588e4fa541d19d022d222d8a09b8efd5dcce",
       "new": "efdb5938a9736727f5cce2b60355588e4fa541d19d022d222d8a09b8efd5dcce",
       "bytes": 25
     },
     {
       "path": "server/public/router-animation.webm",
-      "old": "PREVIOUS_UI",
+      "old": "7e71b057cb4f083cd15ead0bd3b7dc4c334a49de20eaccb3c70000956662b5fc",
       "new": "7e71b057cb4f083cd15ead0bd3b7dc4c334a49de20eaccb3c70000956662b5fc",
       "bytes": 45123
     },
     {
       "path": "server/public/sambanova.png",
-      "old": "PREVIOUS_UI",
+      "old": "da16913b15def21fb0c8bac6820784feb475631d685b31220eabe6aec7614dba",
       "new": "da16913b15def21fb0c8bac6820784feb475631d685b31220eabe6aec7614dba",
       "bytes": 52774
     },
     {
       "path": "server/public/sch-logo.png",
-      "old": "PREVIOUS_UI",
+      "old": "b5d42c54594dde655945186c7d7055c746b83855daff5cac9cddb0e5bf01f8ac",
       "new": "b5d42c54594dde655945186c7d7055c746b83855daff5cac9cddb0e5bf01f8ac",
       "bytes": 8334
     },
     {
       "path": "server/public/schat-login.svg",
-      "old": "PREVIOUS_UI",
+      "old": "d5c8eb17a53d51a7d794a513f24944894d3367f8174e75f97505516837d99a2a",
       "new": "d5c8eb17a53d51a7d794a513f24944894d3367f8174e75f97505516837d99a2a",
       "bytes": 549
     },
     {
       "path": "server/public/schat-logo.svg",
-      "old": "PREVIOUS_UI",
+      "old": "cedbe71b54b64b3e1dff9ba2a53a7632bd863095ed117036b71fc5bba52f980e",
       "new": "cedbe71b54b64b3e1dff9ba2a53a7632bd863095ed117036b71fc5bba52f980e",
       "bytes": 526
     },
     {
       "path": "server/public/scheduled-jobs.png",
-      "old": "PREVIOUS_UI",
+      "old": "dd5c044b5bebd1f7f8f34b7436bd1cbdf72b0f8eebb9d572741ecf1573b678b3",
       "new": "dd5c044b5bebd1f7f8f34b7436bd1cbdf72b0f8eebb9d572741ecf1573b678b3",
       "bytes": 230608
     },
     {
       "path": "server/public/scrape-websites.png",
-      "old": "PREVIOUS_UI",
+      "old": "6cbba006ea187e4c60fbacb0e4d12a11719c284e396942a9b21baaadf3d18e23",
       "new": "6cbba006ea187e4c60fbacb0e4d12a11719c284e396942a9b21baaadf3d18e23",
       "bytes": 175137
     },
     {
       "path": "server/public/searchapi.png",
-      "old": "PREVIOUS_UI",
+      "old": "9f86149a066fdec0142c016be327fd9585de6122383b8f92d40b4c6e2c63684e",
       "new": "9f86149a066fdec0142c016be327fd9585de6122383b8f92d40b4c6e2c63684e",
       "bytes": 4477
     },
     {
       "path": "server/public/searxng.png",
-      "old": "PREVIOUS_UI",
+      "old": "2678596890c74eba9c5ccbd30b4fd49e0b03e7a43f7b2bb967368aebf1cbfc44",
       "new": "2678596890c74eba9c5ccbd30b4fd49e0b03e7a43f7b2bb967368aebf1cbfc44",
       "bytes": 7722
     },
     {
       "path": "server/public/serpapi.png",
-      "old": "PREVIOUS_UI",
+      "old": "3673873e1f178bbe17df655aa442b6f47bac2207123517a8e47de1b541521568",
       "new": "3673873e1f178bbe17df655aa442b6f47bac2207123517a8e47de1b541521568",
       "bytes": 118523
     },
     {
       "path": "server/public/serper.png",
-      "old": "PREVIOUS_UI",
+      "old": "c772165d6041b2f4b48f435dfed67aa914a4bbdf0eac9ac3f3bbb40f40d7bd2c",
       "new": "c772165d6041b2f4b48f435dfed67aa914a4bbdf0eac9ac3f3bbb40f40d7bd2c",
       "bytes": 31321
     },
     {
       "path": "server/public/serply.png",
-      "old": "PREVIOUS_UI",
+      "old": "86d308745ba9603deac81a3799054ebc437898a0e10b6764126a982806dac435",
       "new": "86d308745ba9603deac81a3799054ebc437898a0e10b6764126a982806dac435",
       "bytes": 4553
     },
     {
       "path": "server/public/service-workers/push-notifications.js",
-      "old": "PREVIOUS_UI",
+      "old": "2a3e40bf5179a3ee8eba13f6d2e57143b0e59184a770869ab52203fb90cc4344",
       "new": "2a3e40bf5179a3ee8eba13f6d2e57143b0e59184a770869ab52203fb90cc4344",
       "bytes": 860
     },
     {
       "path": "server/public/sql-agent.png",
-      "old": "PREVIOUS_UI",
+      "old": "fbf87a5af474ae5536a86f9c8e7e360f7e394188d16b283e18c990467b10cf85",
       "new": "fbf87a5af474ae5536a86f9c8e7e360f7e394188d16b283e18c990467b10cf85",
       "bytes": 175546
     },
     {
       "path": "server/public/tavily.svg",
-      "old": "PREVIOUS_UI",
+      "old": "919f0f72f936b606b3397d0840bfd4dafd84a65ba57cf9237ce73443f8ee172f",
       "new": "919f0f72f936b606b3397d0840bfd4dafd84a65ba57cf9237ce73443f8ee172f",
       "bytes": 2741
     },
     {
       "path": "server/public/text-generation-webui.png",
-      "old": "PREVIOUS_UI",
+      "old": "fa5373ee2a282305d037e358da7b26204ac832dcce70c567d2cd280cbda6c972",
       "new": "fa5373ee2a282305d037e358da7b26204ac832dcce70c567d2cd280cbda6c972",
       "bytes": 262819
     },
     {
       "path": "server/public/togetherai.png",
-      "old": "PREVIOUS_UI",
+      "old": "23bbd12be937fc78eaa8bde0249637f6dccc6ff2a3a4420eaf7e6fa2480c22e2",
       "new": "23bbd12be937fc78eaa8bde0249637f6dccc6ff2a3a4420eaf7e6fa2480c22e2",
       "bytes": 8356
     },
     {
       "path": "server/public/vertex.png",
-      "old": "PREVIOUS_UI",
+      "old": "c2813a15c0ffa17006faf016557eb2273ecd6a638036632c1ba60baeeb3a74c5",
       "new": "c2813a15c0ffa17006faf016557eb2273ecd6a638036632c1ba60baeeb3a74c5",
       "bytes": 19064
     },
     {
       "path": "server/public/view-summarize.png",
-      "old": "PREVIOUS_UI",
+      "old": "86fdffdd34515e2b28afe212f5dbba1d701b189110f2bd9394466018e1d3d72d",
       "new": "86fdffdd34515e2b28afe212f5dbba1d701b189110f2bd9394466018e1d3d72d",
       "bytes": 174253
     },
     {
       "path": "server/public/voyageai.png",
-      "old": "PREVIOUS_UI",
+      "old": "ceebce3329379b0bfa6875064ba3d831f23ebf5cf71a0c4b962fd50ef81d8397",
       "new": "ceebce3329379b0bfa6875064ba3d831f23ebf5cf71a0c4b962fd50ef81d8397",
       "bytes": 20060
     },
     {
       "path": "server/public/weaviate.png",
-      "old": "PREVIOUS_UI",
+      "old": "58417912599eac7a9427b6be90202a6039bc2bf35dfd64fe7c8cee9707f44656",
       "new": "58417912599eac7a9427b6be90202a6039bc2bf35dfd64fe7c8cee9707f44656",
       "bytes": 32173
     },
     {
       "path": "server/public/wordmark-light.svg",
-      "old": "PREVIOUS_UI",
+      "old": "a5fcb4916aa32bfb757a33a45116c61ebe492a94cf959c737f85c20a69db96f7",
       "new": "a5fcb4916aa32bfb757a33a45116c61ebe492a94cf959c737f85c20a69db96f7",
       "bytes": 2698
     },
     {
       "path": "server/public/wordmark.svg",
-      "old": "PREVIOUS_UI",
+      "old": "f2635cf6eb79509d67a8975d1ccc759c983afcc556ec3688707ec18cfbaf9879",
       "new": "f2635cf6eb79509d67a8975d1ccc759c983afcc556ec3688707ec18cfbaf9879",
       "bytes": 2713
     },
     {
       "path": "server/public/xai.png",
-      "old": "PREVIOUS_UI",
+      "old": "63836ddf885a087d34713ea612cae8a46b22857441c115da176359c3e2d64f15",
       "new": "63836ddf885a087d34713ea612cae8a46b22857441c115da176359c3e2d64f15",
       "bytes": 14108
     },
     {
       "path": "server/public/you.png",
-      "old": "PREVIOUS_UI",
+      "old": "f68ec5294b1e042f8d2217dc5f693e5db86d13976b399b34a12e6c152f112098",
       "new": "f68ec5294b1e042f8d2217dc5f693e5db86d13976b399b34a12e6c152f112098",
       "bytes": 47356
     },
     {
       "path": "server/public/zai.png",
-      "old": "PREVIOUS_UI",
+      "old": "b3a70c42724d642a77ccce42ab25d3e80feb4a8072fdbd532d173dc6ac7898eb",
       "new": "b3a70c42724d642a77ccce42ab25d3e80feb4a8072fdbd532d173dc6ac7898eb",
       "bytes": 8024
     },
     {
       "path": "server/public/zilliz.png",
-      "old": "PREVIOUS_UI",
+      "old": "3dd28de00563af16c8b145c6dbcf00f775d9358f377b3f931669ffbd525d8c09",
       "new": "3dd28de00563af16c8b145c6dbcf00f775d9358f377b3f931669ffbd525d8c09",
       "bytes": 14336
     }

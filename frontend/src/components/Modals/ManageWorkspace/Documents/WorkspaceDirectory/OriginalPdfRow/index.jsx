@@ -1,4 +1,4 @@
-import { FilePdf, Trash } from "@phosphor-icons/react";
+import { FilePdf } from "@phosphor-icons/react";
 import { useRef, useState } from "react";
 import { toast } from "react-toastify";
 import Workspace from "@/models/workspace";
@@ -16,7 +16,6 @@ export default function OriginalPdfRow({
   staged = false,
   onUnstage,
   onView,
-  onRemove,
 }) {
   const selected = selectionState === "all";
   const partial = selectionState === "some";
@@ -164,21 +163,6 @@ export default function OriginalPdfRow({
             className="shrink-0 rounded border border-theme-modal-border px-2 py-1 text-[10px] font-medium hover:bg-theme-file-picker-hover disabled:cursor-not-allowed disabled:opacity-50"
           >
             {linking ? "연결 중..." : "원본 PDF 연결"}
-          </button>
-        )}
-        {!staged && onRemove && (
-          <button
-            type="button"
-            disabled={disableSelection}
-            aria-label={`${row.title} 등록 목록에서 삭제`}
-            title="등록 목록에서 삭제 (원본 파일은 유지)"
-            className="flex shrink-0 items-center gap-1 rounded border border-red-400/50 px-1.5 py-1 text-[10px] text-red-500 hover:bg-red-500/10 disabled:opacity-40"
-            onClick={(event) => {
-              event.stopPropagation();
-              onRemove(row);
-            }}
-          >
-            <Trash size={15} />삭제
           </button>
         )}
       </div>

@@ -312,10 +312,6 @@ function WorkspaceDirectory({
                           )
                         }
                         onView={setViewing}
-                        onRemove={(document) => removePaths(
-                          document.entries.map(({ item, folderName }) => `${folderName}/${item.name}`),
-                          document.title
-                        )}
                       />
                     ) : (
                       <WorkspaceFileRow
@@ -323,15 +319,11 @@ function WorkspaceDirectory({
                         item={row.entry.item}
                         folderName={row.entry.folder.name}
                         workspace={workspace}
-                        setLoading={setLoading}
-                        setLoadingMessage={setLoadingMessage}
-                        fetchKeys={fetchKeys}
                         hasChanges={hasChanges}
                         movedItems={movedItems}
                         selected={selectedItems[row.entry.item.id]}
                         toggleSelection={() => toggleSelection(row.entry.item)}
                         disableSelection={hasChanges}
-                        setSelectedItems={setSelectedItems}
                       />
                     )
                   }

@@ -136,12 +136,13 @@ test("original PDF row keeps selection and narrow-width layout", async () => {
   assert.match(html, /w-full/);
 });
 
-test("registered PDF has an individual delete control", async () => {
+test("등록 PDF에는 행별 삭제 버튼이나 선택 전 삭제 도구가 없음", async () => {
   const html = await renderWorkspaceDirectory();
-  assert.match(html, /aria-label="병원지침\.pdf 등록 목록에서 삭제"/);
+  assert.doesNotMatch(html, /aria-label="병원지침\.pdf 등록 목록에서 삭제"/);
+  assert.doesNotMatch(html, /connectors\.directory\.remove_selected/);
 });
 
-test("spreadsheet delete action is a labelled button",async()=>{
+test("엑셀도 행별 삭제 버튼 없이 선택 삭제를 사용",async()=>{
   const html=await renderWorkspaceDirectory({spreadsheet:true});
-  assert.match(html,/<button[^>]*aria-label="합성목록\.xlsx 등록 목록에서 삭제"/);
+  assert.doesNotMatch(html,/<button[^>]*aria-label="합성목록\.xlsx 등록 목록에서 삭제"/);
 });

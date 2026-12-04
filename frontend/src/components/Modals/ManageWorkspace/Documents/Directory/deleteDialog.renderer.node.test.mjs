@@ -10,7 +10,7 @@ const directory=path.dirname(fileURLToPath(import.meta.url));
 const frontendRoot=path.resolve(directory,'../../../../../..');
 const target=path.join(directory,'index.jsx');
 
-async function render(t,{unverified=false,pastAnswers=0}={}) {
+async function render(t,{unverified=false,pastAnswers=0,docs=null}={}) {
   const folder=await mkdtemp(path.join(tmpdir(),'schat-delete-dialog-'));
   t.after(()=>rm(folder,{recursive:true,force:true}));
   const outfile=path.join(folder,'fixture.cjs');
@@ -21,7 +21,7 @@ async function render(t,{unverified=false,pastAnswers=0}={}) {
       import {renderToStaticMarkup} from 'react-dom/server';
       import {DeleteOldDocumentDialog} from ${JSON.stringify(target)};
       export const html=renderToStaticMarkup(React.createElement(DeleteOldDocumentDialog,{
-        doc:{title:'합성지침.pdf',cleanupKey:'synthetic'},pastAnswers:${pastAnswers},pastAnswersUnverified:${unverified}
+        doc:{title:'합성지침.pdf',cleanupKey:'synthetic'},${docs ? `docs:${JSON.stringify(docs)},` : ''}pastAnswers:${pastAnswers},pastAnswersUnverified:${unverified}
       }));`,resolveDir:frontendRoot,loader:'jsx'},
     outfile,bundle:true,platform:'node',format:'cjs',jsx:'automatic',inject:[reactInject],
     nodePaths:[path.join(frontendRoot,'node_modules')],
@@ -53,4 +53,11 @@ test('verified historical citations keep the existing warning and usable delete 
   assert.doesNotMatch(html,/type="checkbox"/);
   assert.match(html,/과거 답변 2건/);
   assert.match(html,/<button(?![^>]*\sdisabled=)[^>]*>그래도 삭제<\/button>/);
+});
+
+test('여러 파일을 선택하면 삭제 확인창에 모든 이름과 개수를 표시',async t=>{
+  const html=await render(t,{docs:[{title:'가상지침A.pdf',cleanupKey:'a'},{title:'가상지침B.pdf',cleanupKey:'b'}]});
+  assert.match(html,/선택한 파일 2개/);
+  assert.match(html,/가상지침A\.pdf/);assert.match(html,/가상지침B\.pdf/);
+  assert.doesNotMatch(html,/합성지침\.pdf/);
 });

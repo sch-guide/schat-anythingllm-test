@@ -4,51 +4,21 @@ import {
   getFileExtension,
   middleTruncate,
 } from "@/utils/directories";
-import { Trash, Eye, File, PushPin } from "@phosphor-icons/react";
+import { Eye, File, PushPin } from "@phosphor-icons/react";
 import Workspace from "@/models/workspace";
 import showToast from "@/utils/toast";
 import System from "@/models/system";
-import { removeWorkspaceDocuments } from "../removeDocument";
 
 export default function WorkspaceFileRow({
   item,
   folderName,
   workspace,
-  setLoading,
-  setLoadingMessage,
-  fetchKeys,
   hasChanges,
   movedItems,
   selected,
   toggleSelection,
   disableSelection,
-  setSelectedItems,
 }) {
-  const onRemoveClick = async (e) => {
-    e.stopPropagation();
-    try {
-      const removed = await removeWorkspaceDocuments({
-        slug: workspace.slug,
-        title: item.title,
-        paths: [`${folderName}/${item.name}`],
-        confirm: message => window.confirm(message),
-        modify: (...args) => {
-          setLoading(true);
-          setLoadingMessage("문서를 등록 목록에서 빼는 중입니다...");
-          return Workspace.modifyEmbeddings(...args);
-        },
-        reload: fetchKeys,
-      });
-      if (removed) setSelectedItems({});
-    } catch (error) {
-      showToast(error.message, "error");
-      await fetchKeys(true);
-    } finally {
-      setLoadingMessage("");
-      setLoading(false);
-    }
-  };
-
   function toggleRowSelection(e) {
     if (disableSelection) return;
     e.stopPropagation();
@@ -119,7 +89,6 @@ export default function WorkspaceFileRow({
               docPath={`${folderName}/${item.name}`}
               item={item}
             />
-            <RemoveItemFromWorkspace item={item} onClick={onRemoveClick} />
           </div>
         )}
       </div>
@@ -260,13 +229,3 @@ const WatchForChanges = memo(({ workspace, docPath, item }) => {
     </div>
   );
 });
-
-const RemoveItemFromWorkspace = ({ item, onClick }) => {
-  return (
-    <button type="button" onClick={onClick} aria-label={`${item.title} 등록 목록에서 삭제`}
-      title="등록 목록에서 삭제 (원본 파일은 유지)"
-      className="ml-2 rounded p-1 text-red-500 hover:bg-red-500/10">
-      <Trash className="h-4 w-4 shrink-0" />
-    </button>
-  );
-};

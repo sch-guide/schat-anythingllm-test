@@ -140,7 +140,6 @@ test("문서를 빼는 중·고정·감시 안내가 한글로 나옴", () => {
   const panel = read("./WorkspaceDirectory/index.jsx");
   const row = read("./WorkspaceDirectory/WorkspaceFileRow/index.jsx");
   assert.match(panel, /문서를 등록 목록에서 삭제하는 중입니다/);
-  assert.match(row, /문서를 등록 목록에서 빼는 중입니다/);
   for (const english of [/Removing (selected )?files? from workspace/, /Pin to workspace/, /Remove document from workspace/, /will be watched for changes/])
     assert.doesNotMatch(panel + row, english);
 });

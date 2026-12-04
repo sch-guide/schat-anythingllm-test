@@ -2,7 +2,7 @@ import UploadFile from "../UploadFile";
 import PreLoader from "@/components/Preloader";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FilePdf, MagnifyingGlass, Trash } from "@phosphor-icons/react";
+import { FilePdf, MagnifyingGlass } from "@phosphor-icons/react";
 import Workspace from "@/models/workspace";
 import SchatAdmin from "@/models/schatAdmin";
 import useUser from "@/hooks/useUser";
@@ -126,6 +126,9 @@ export default function Directory({
   const selectedDocs = (documents || []).filter(
     (doc) => selected.has(doc.key) && selectable(doc)
   );
+  const blockedSelection = selectedDocs
+    .map((doc) => deleteState(doc, groups, isAdmin))
+    .find((state) => !state.deletable);
 
   function toggle(doc) {
     setSelected((prev) => {
@@ -167,7 +170,7 @@ export default function Directory({
           selected.has(doc.key) && status.selectable ? "bg-sky-500/20" : ""
         }`}
       >
-        <div className="col-span-7 flex min-w-0 items-center gap-x-2">
+        <div className="col-span-8 flex min-w-0 items-center gap-x-2">
           <input
             type="checkbox"
             aria-label={`${doc.title} 선택`}
@@ -198,7 +201,7 @@ export default function Directory({
             )}
           </div>
         </div>
-        <div className="col-span-5 flex flex-wrap items-center justify-end gap-1.5">
+        <div className="col-span-4 flex flex-wrap items-center justify-end gap-1.5">
           <span
             className={`font-medium ${STATUS_TONE[status.key]}`}
             title={current ? "현재 사용 중인 문서입니다." : undefined}
@@ -212,18 +215,6 @@ export default function Directory({
               className="rounded border border-theme-modal-border px-1.5 py-0.5 text-[10px] font-medium hover:bg-theme-file-picker-hover"
             >
               원본 보기
-            </button>
-          )}
-          {isAdmin && !current && (
-            <button
-              type="button"
-              disabled={!removal.deletable}
-              aria-label={`${doc.title} 파일 삭제`}
-              title={removal.deletable ? "사용하지 않는 파일 삭제" : removal.reason}
-              onClick={() => setDeleting(doc)}
-              className="flex items-center gap-1 rounded border border-red-400 px-1.5 py-0.5 text-[10px] font-medium text-red-500 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              <Trash size={14} />파일 삭제
             </button>
           )}
         </div>
@@ -317,7 +308,7 @@ export default function Directory({
           </div>
 
           {selectedDocs.length > 0 && (
-            <div className="absolute bottom-[12px] left-0 right-0 flex justify-center">
+            <div className="absolute bottom-[12px] left-0 right-0 flex justify-center gap-2">
               <button
                 type="button"
                 onClick={stage}
@@ -327,6 +318,17 @@ export default function Directory({
               >
                 선택한 문서 {selectedDocs.length}개 등록 목록에 추가
               </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  disabled={!!blockedSelection}
+                  title={blockedSelection?.reason || "선택한 미사용 파일의 삭제 확인"}
+                  onClick={() => setDeleting(selectedDocs)}
+                  className="rounded-lg bg-white px-3 text-sm font-semibold shadow-lg hover:bg-neutral-800/80 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 light:bg-[#E0F2FE] light:text-[#026AA2] light:hover:bg-[#026AA2] light:hover:text-white"
+                >
+                  선택 파일 삭제
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -347,14 +349,14 @@ export default function Directory({
       )}
       {deleting && (
         <DeleteOldDocumentDialog
-          doc={deleting}
+          docs={deleting}
           checklists={
-            Number(groups?.get(deleting.cleanupKey)?.orphanChecklists) || 0
+            deleting.reduce((sum, doc) => sum + (Number(groups?.get(doc.cleanupKey)?.orphanChecklists) || 0), 0)
           }
           pastAnswers={
-            Number(groups?.get(deleting.cleanupKey)?.pastAnswerRefs) || 0
+            deleting.reduce((sum, doc) => sum + (Number(groups?.get(doc.cleanupKey)?.pastAnswerRefs) || 0), 0)
           }
-          pastAnswersUnverified={groups?.get(deleting.cleanupKey)?.pastAnswersUnverified === true}
+          pastAnswersUnverified={deleting.some(doc => groups?.get(doc.cleanupKey)?.pastAnswersUnverified === true)}
           onClose={() => setDeleting(null)}
           onDeleted={handleDeleted}
         />
@@ -369,6 +371,7 @@ export default function Directory({
  */
 export function DeleteOldDocumentDialog({
   doc,
+  docs = doc ? [doc] : [],
   checklists = 0,
   pastAnswers = 0,
   pastAnswersUnverified = false,
@@ -383,7 +386,8 @@ export function DeleteOldDocumentDialog({
   async function remove() {
     setBusy(true);
     setMessage("");
-    const preview = await SchatAdmin.storagePreview([doc.cleanupKey]);
+    const keys = docs.map((document) => document.cleanupKey);
+    const preview = await SchatAdmin.storagePreview(keys);
     if (!preview?.ok || !preview.previewToken) {
       setBusy(false);
       return setMessage(
@@ -399,7 +403,7 @@ export function DeleteOldDocumentDialog({
       return setMessage("과거 답변 연결에 관한 아래 안내를 확인하고 체크한 뒤 삭제해 주세요.");
     }
     const result = await SchatAdmin.storageDelete(
-      [doc.cleanupKey],
+      keys,
       preview.previewToken,
       { acknowledgeUnverifiedHistory: acknowledgeHistory }
     );
@@ -407,7 +411,7 @@ export function DeleteOldDocumentDialog({
     if (result?.stage === "history_confirmation") setHistoryUnverified(true);
     if (!result?.ok)
       return setMessage(result?.message || "삭제하지 못했습니다.");
-    showToast("예전 문서를 삭제했습니다.", "success");
+    showToast("선택한 파일을 삭제했습니다.", "success");
     onDeleted?.();
   }
 
@@ -421,9 +425,11 @@ export function DeleteOldDocumentDialog({
     >
       <div className="w-full max-w-md rounded-xl bg-theme-bg-secondary p-5 text-sm text-theme-text-primary shadow-xl light:bg-white">
         <p className="text-base font-semibold">
-          이 예전 문서를 삭제하시겠습니까?
+          선택한 파일 {docs.length}개를 삭제하시겠습니까?
         </p>
-        <p className="mt-2 break-words font-medium">{doc.title}</p>
+        <div className="mt-2 max-h-40 overflow-y-auto">
+          {docs.map(document => <p key={document.cleanupKey} className="break-words font-medium">{document.title}</p>)}
+        </div>
         <p className="mt-2">
           현재 SCHAT에서 사용되지 않는 자료만 삭제됩니다.
           <br />
