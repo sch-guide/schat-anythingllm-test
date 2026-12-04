@@ -1,6 +1,6 @@
 {
   "format": "schat-main-release-v1",
-  "base": "7ef39e900",
+  "base": "57a6188ce",
   "ui_archive": "schat-web-ui-20261203.tar.gz",
   "ui_archive_sha256": "1961dbcae2f59e8e9d04378b40a80e8ea2204ecda43979e712bc7e01556f2356",
   "files": [
@@ -30,7 +30,7 @@
     },
     {
       "path": "server/endpoints/schatAdmin.js",
-      "old": "8808185291414c02750884436fa9820b1ec355e00082f9778c6bf5d63c149800",
+      "old": "d320203950e9f94c451c42f6798d0a6cd651ed5e7a18ff39df69f69d7c5419b7",
       "new": "d320203950e9f94c451c42f6798d0a6cd651ed5e7a18ff39df69f69d7c5419b7",
       "bytes": 25774
     },
@@ -108,7 +108,7 @@
     },
     {
       "path": "server/utils/schatAdmin/originalReferenceReview.js",
-      "old": "151bc784672a5fe1ae955f33cccdd06aee9dfb1ab30598920fc0d8f3fd3a3a67",
+      "old": "72cc821407a65ae23ca317d62e803f1ffd560b01c68cb62f685cdc7420a77368",
       "new": "72cc821407a65ae23ca317d62e803f1ffd560b01c68cb62f685cdc7420a77368",
       "bytes": 6243
     },
@@ -135,6 +135,12 @@
       "old": "9fc360c3fc9a4c444844052fe090bf0973fbc99841c88dc1520ead563eecdaee",
       "new": "9fc360c3fc9a4c444844052fe090bf0973fbc99841c88dc1520ead563eecdaee",
       "bytes": 46261
+    },
+    {
+      "path": "server/utils/schatAdmin/storageCleanup.js",
+      "old": "c491460ad8f20f6387882080ee06bb7332757cd9ef84fd2e3e1df6e18152e047",
+      "new": "3d7f93d37aadbd11325b33bc41204f88268192c2c20bc17bb3e755fab351a269",
+      "bytes": 50715
     },
     {
       "path": "server/public/_index.html",

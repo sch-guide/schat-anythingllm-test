@@ -12,6 +12,15 @@ import schat_main_update as update
 
 
 class MainUpdateTests(unittest.TestCase):
+    def test_release_includes_the_delete_route_and_its_cleanup_implementation(self):
+        root=Path(__file__).resolve().parents[1]
+        value=json.loads((root/'deploy/prebuilt/manifest.json').read_text(encoding='utf-8'))
+        entries={entry['path']:entry for entry in value['files']}
+        for name in ['server/endpoints/schatAdmin.js','server/utils/schatAdmin/storageCleanup.js','server/utils/schatAdmin/originalReferenceReview.js']:
+            self.assertTrue(name in entries,'삭제 처리 파일은 배포 목록에서 빠지면 안 됨: '+name)
+            data=(root/name).read_bytes().replace(b'\r\n',b'\n')
+            self.assertEqual(entries[name]['new'],hashlib.sha256(data).hexdigest())
+
     def fixture(self,root,omit=False,unsafe=False):
         folder=root/'deploy/prebuilt';folder.mkdir(parents=True)
         tools=root/'tools';tools.mkdir()

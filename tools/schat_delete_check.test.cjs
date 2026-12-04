@@ -24,6 +24,7 @@ async function run(failure) {
       async heartbeat(){return 1;}
       async getCollection(){
         if(failure==='search')throw Object.assign(Error('PRIVATE_CONTENT'),{code:'SYNTHETIC_SEARCH_FAILURE'});
+        if(failure==='missing')throw Object.assign(Error('The requested resource could not be found'),{name:'ChromaNotFoundError'});
         return {count:async()=>0};
       }
     }};
@@ -51,4 +52,8 @@ test('현재 퀴즈 조회 오류는 내용 없이 단계와 코드만 출력',a
 test('검색 저장소 확인 실패를 과거 답변 문제와 구분',async()=>{
   const result=await run('search');assert.equal(result.currentReferencesComplete,false);assert.equal(result.searchScanIncomplete,true);
   assert.ok(result.errors.some(error=>error.code==='SYNTHETIC_SEARCH_FAILURE'));
+});
+test('없는 검색 묶음은 장애로 기록하거나 전체 삭제를 차단하지 않음',async()=>{
+  const result=await run('missing');assert.equal(result.currentReferencesComplete,true);
+  assert.equal(result.searchScanIncomplete,false);assert.equal(result.errors.length,0);
 });

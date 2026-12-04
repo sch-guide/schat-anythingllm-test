@@ -1070,7 +1070,9 @@ async function loadStorageCleanupInputs(dependencies = {}) {
           name: VectorDb.normalize ? VectorDb.normalize(slug) : slug,
         })
         .catch((error) => {
-          if (!/does not exist|not found|not exist/i.test(error?.message || ""))
+          // Chroma 2 also uses "could not be found"; its typed missing-collection
+          // error is expected for workspaces that have never stored vectors.
+          if (error?.name !== "ChromaNotFoundError" && !/does not exist|not found|not exist/i.test(error?.message || ""))
             chromaIncomplete = true;
           return null;
         });

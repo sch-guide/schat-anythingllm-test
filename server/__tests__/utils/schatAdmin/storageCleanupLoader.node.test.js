@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
-const {loadStorageCleanupInputs,classifyStorage,originalStorageKey}=require('../../../utils/schatAdmin/storageCleanup');
+const {loadStorageCleanupInputs,classifyStorage,originalStorageKey,executeStorageCleanup}=require('../../../utils/schatAdmin/storageCleanup');
 const ID='synthetic-old-document';
 async function fixture(t,{failTable,brokenAnswer=false,legacyChecklist=false,liveQuiz=false,failSearch=false}={}) {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'schat-loader-'));
@@ -64,4 +64,38 @@ test('an incomplete current search page never enables the historical-warning fal
   const input=await loadStorageCleanupInputs(deps);
   assert.equal(input.currentOriginalReferences,null);
   assert.equal(old(input).status,'review');
+});
+
+test('ChromaNotFoundError for an empty workspace does not block unused uploads',async t=>{
+  const {ChromaNotFoundError}=require('chromadb');
+  const {deps,old}=await fixture(t);
+  const current='synthetic-current-document';
+  fs.writeFileSync(path.join(deps.root,'documents','custom-documents','current.json'),JSON.stringify({document_id:current,title:'현재합성지침.pdf',page:1}));
+  const prisma=deps.prisma;
+  deps.prisma=new Proxy(prisma,{get(target,table){return table==='workspaces'?{findMany:async()=>[{slug:'current'},{slug:'empty'}]}:target[table];}});
+  deps.VectorDb={connect:async()=>({client:{getCollection:async({name})=>{
+    if(name==='empty')throw new ChromaNotFoundError('The requested resource could not be found: synthetic');
+    return {count:async()=>1,get:async()=>({ids:['synthetic-vector'],metadatas:[{document_id:current}]})};
+  }}})};
+  const input=await loadStorageCleanupInputs(deps);
+  assert.ok(input.currentOriginalReferences instanceof Map);
+  assert.equal(old(input).status,'old_upload');
+  assert.equal(classifyStorage(input).groups.find(g=>g.documentId===current).status,'in_use');
+  const result=await executeStorageCleanup([old(input).key],{root:deps.root,loadInputs:()=>loadStorageCleanupInputs(deps)});
+  assert.equal(result.ok,true);
+  assert.equal(fs.existsSync(path.join(deps.root,'documents','custom-documents','test.json')),false);
+  assert.equal(fs.existsSync(path.join(deps.root,'documents','custom-documents','current.json')),true);
+  const blocked=await executeStorageCleanup([classifyStorage(input).groups.find(g=>g.documentId===current).key],{root:deps.root,loadInputs:()=>loadStorageCleanupInputs(deps)});
+  assert.equal(blocked.ok,false);
+});
+
+test('collection permission and server errors still block unused upload deletion',async t=>{
+  for(const name of ['ChromaUnauthorizedError','ChromaConnectionError','ChromaServerError']) {
+    const {deps,old}=await fixture(t);const prisma=deps.prisma;
+    deps.prisma=new Proxy(prisma,{get(target,table){return table==='workspaces'?{findMany:async()=>[{slug:'synthetic'}]}:target[table];}});
+    deps.VectorDb={connect:async()=>({client:{getCollection:async()=>{throw Object.assign(Error('synthetic unavailable'),{name});}}})};
+    const input=await loadStorageCleanupInputs(deps);
+    assert.equal(input.currentOriginalReferences,null);
+    assert.equal(old(input).status,'review');
+  }
 });

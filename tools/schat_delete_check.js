@@ -50,7 +50,7 @@ const VectorDb = {normalize, async connect() {
     stage='search:collection';
     try {return await client.getCollection(options);}
     catch(error) {
-      if (!/does not exist|not found|not exist/i.test(error?.message || '')) observed.errors.push(safeError(error));
+      if (error?.name!=='ChromaNotFoundError' && !/does not exist|not found|not exist/i.test(error?.message || '')) observed.errors.push(safeError(error));
       throw error;
     }
   }}};
