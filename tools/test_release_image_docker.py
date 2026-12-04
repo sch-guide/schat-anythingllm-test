@@ -20,6 +20,7 @@ def main():
     server="const fs=require('fs'),http=require('http');const marker='/app/server/utils/release-marker.js';http.createServer((q,s)=>{s.writeHead(200,{'content-type':'text/plain'});s.end(fs.readFileSync(q.url.startsWith('/api/')?marker:'/app/server/public/_index.html'));}).listen(3001,'0.0.0.0');\n// "+project
     (seed/'server/release-test-server.cjs').write_text(server,encoding='utf-8')
     for name in ['_index.html','index.js','index.css']:(seed/'server/public'/name).write_text('old-ui',encoding='utf-8')
+    (seed/'server/public/obsolete.js').write_text('obsolete-ui',encoding='utf-8')
     (folder/'Dockerfile.fixture').write_text('FROM schat-test:node24\nUSER root\nCOPY seed/ /app/\nENTRYPOINT ["node","/app/server/release-test-server.cjs"]\n',encoding='utf-8')
     driver=release_tool.Docker([str(Path.home()/'AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe'),'--context','desktop-linux'])
     tag=project+':base';container=project+'-web'
@@ -49,7 +50,7 @@ def main():
         # Real source changes must still stop before preparing or replacing web.
         driver.run('exec',container,'node','-e',"require('fs').writeFileSync('/app/server/utils/release-marker.js','unexpected-source-change')")
         try:release_tool.prepare(candidate,driver,policy)
-        except ValueError as error:assert '다른 프로그램 파일' in str(error)
+        except ValueError as error:assert '확인되지 않은 프로그램 변경' in str(error)
         else:raise AssertionError('unmanaged source change was accepted')
         assert driver.inspect('container',container)['Id']==info['Id']
         driver.run('exec',container,'node','-e',"require('fs').writeFileSync('/app/server/utils/release-marker.js',Buffer.from(process.argv[1],'base64'))",base64.b64encode((seed/marker).read_bytes()).decode())
@@ -117,7 +118,42 @@ def main():
         assert json.loads(driver.run('exec',container,'node','-e',permission_probe,directory))==[0o750,1000,1000]
         assert 'old' in driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/utils/release-marker.js','utf8')")
         assert driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/storage/sentinel.txt','utf8')").strip()=='synthetic-record'
-        result={'passed':True,'permission_drift_preserved_after_update_and_rollback':True,'targeted_program_check_verified':True,'prepare_kept_old_container':True,'activate_verified':True,'default_compose_kept_release':True,'rollback_verified':True,'failed_activation_recovered':True,'next_release_verified':True,'synthetic_storage_preserved':True}
+        # Model the real server: a known earlier package was copied into an
+        # existing container without rebuilding its original image.
+        previous=folder/'previous-package';previous.mkdir()
+        previous_entries=[];new_entries=[]
+        for entry in entries:
+            name=entry['path'];data=b"module.exports='verified-previous';\n" if name==marker else b'verified-previous-ui'
+            target=previous/'files'/name;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(data)
+            previous_entries.append({**entry,'new':hashlib.sha256(data).hexdigest(),'bytes':len(data)})
+            new_entries.append({**entry,'old':hashlib.sha256(data).hexdigest()})
+            driver.run('exec',container,'node','-e',"require('fs').writeFileSync(process.argv[1],Buffer.from(process.argv[2],'base64'))",'/app/'+name,base64.b64encode(data).decode())
+        extra='server/public/verified-previous.js';data=b'verified-previous-asset'
+        (previous/'files'/extra).write_bytes(data)
+        previous_entries.append({'path':extra,'old':'PREVIOUS_UI','new':hashlib.sha256(data).hexdigest(),'bytes':len(data)})
+        driver.run('exec',container,'node','-e',"require('fs').writeFileSync(process.argv[1],process.argv[2])",'/app/'+extra,data.decode())
+        driver.run('exec',container,'node','-e',"require('fs').unlinkSync('/app/server/public/obsolete.js')")
+        (previous/'manifest.json').write_text(json.dumps({'files':previous_entries}),encoding='utf-8')
+        patched=folder/'patched-release';patched.mkdir()
+        shutil.copytree(candidate/'files',patched/'files')
+        shutil.copyfile(candidate/'schat_release_preflight.py',patched/'schat_release_preflight.py')
+        (patched/'manifest.json').write_text(json.dumps({'fixture':project+'-patched','files':new_entries}),encoding='utf-8')
+        patched_policy={**policy,'base_image':driver.inspect('container',container)['Image'],
+            'manifest_sha':hashlib.sha256((patched/'manifest.json').read_bytes()).hexdigest()}
+        patched_policy=release_tool.inherit_previous_override(patched_policy,driver)
+        original_previous=release_tool.previous_release
+        release_tool.previous_release=lambda helper:original_previous(helper,[previous],hashlib.sha256((previous/'manifest.json').read_bytes()).hexdigest())
+        try:patched_state=release_tool.prepare(patched,driver,patched_policy)
+        finally:release_tool.previous_release=original_previous
+        release_tool.activate(patched,driver,True,patched_policy)
+        assert 'new' in driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/utils/release-marker.js','utf8')")
+        release_tool.restore(patched,driver,patched_state,patched_policy)
+        assert 'verified-previous' in driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/utils/release-marker.js','utf8')")
+        assert driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/public/verified-previous.js','utf8')").strip()=='verified-previous-asset'
+        assert driver.run('exec',container,'node','-p',"require('fs').existsSync('/app/server/public/obsolete.js')").strip()=='false'
+        assert json.loads(driver.run('exec',container,'node','-e',permission_probe,directory))==[0o750,1000,1000]
+        assert driver.run('exec',container,'node','-p',"require('fs').readFileSync('/app/server/storage/sentinel.txt','utf8')").strip()=='synthetic-record'
+        result={'passed':True,'verified_previous_patch_preserved_after_update_and_rollback':True,'permission_drift_preserved_after_update_and_rollback':True,'targeted_program_check_verified':True,'prepare_kept_old_container':True,'activate_verified':True,'default_compose_kept_release':True,'rollback_verified':True,'failed_activation_recovered':True,'next_release_verified':True,'synthetic_storage_preserved':True}
         (folder/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
         print(json.dumps(result))
         print('시험 폴더:',folder)

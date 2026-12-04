@@ -4,6 +4,7 @@ import unittest
 from copy import deepcopy
 import json
 import tempfile
+import hashlib
 from unittest.mock import patch
 
 target=Path(__file__).resolve().parents[1]/'tools/schat_release_image.py'
@@ -120,12 +121,54 @@ class ImageReleaseTests(unittest.TestCase):
             '/app/server/utils/example.js':['same-content',0o644,0,0]}
         class Driver:
             def run(self,*args,**kwargs):return json.dumps(current if args[0]=='exec' else baseline)
-        metadata,changed=module.verify_container_code(Driver(),'web','sha256:base')
+        metadata,changed,_=module.verify_container_code(Driver(),'web','sha256:base')
         self.assertTrue(changed)
         self.assertEqual(metadata['/app/collector/processSingleFile'],[0o750,1000,1000])
         self.assertEqual(metadata['/app/server/utils/example.js'],[0o640,1000,1000])
         current['/app/server/utils/example.js'][0]='different-content'
         with self.assertRaises(ValueError):module.verify_container_code(Driver(),'web','sha256:base')
+
+    def test_known_previous_patch_is_preserved_but_unknown_edits_are_rejected(self):
+        name='/app/collector/processSingleFile/convert/asPDF/PDFLoader/index.js'
+        current={name:['verified-previous',0o640,1000,1000]}
+        baseline={name:['image-original',0o644,0,0]}
+        class Driver:
+            def run(self,*args,**kwargs):return json.dumps(current if args[0]=='exec' else baseline)
+        metadata,changed,delta=module.verify_container_code(Driver(),'web','base',{name:'verified-previous'})
+        self.assertEqual(delta,{'copies':[name],'removed':[]})
+        self.assertEqual(metadata[name],[0o640,1000,1000])
+        self.assertTrue(changed)
+        current[name][0]='unknown'
+        with self.assertRaises(ValueError):module.verify_container_code(Driver(),'web','base',{name:'verified-previous'})
+
+    def test_only_complete_verified_previous_ui_can_explain_removed_public_files(self):
+        name='/app/server/public/_index.html';old='/app/server/public/old.js'
+        class Driver:
+            def run(self,*args,**kwargs):return json.dumps({name:['prior-ui',0o644,0,0]} if args[0]=='exec' else {name:['old-ui',0o644,0,0],old:['old-asset',0o644,0,0]})
+        _,_,delta=module.verify_container_code(Driver(),'web','base',{name:'prior-ui'})
+        self.assertEqual(delta['removed'],[old])
+        with self.assertRaises(ValueError):module.verify_container_code(Driver(),'web','base',{name:'different-ui'})
+
+    def test_previous_package_requires_pinned_manifest_and_verified_payload(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);raw=b'{"files":[{"path":"server/utils/a.js","new":"known"}]}'
+            (root/'manifest.json').write_bytes(raw)
+            class Helper:
+                @staticmethod
+                def verify_payload(directory,manifest):
+                    if not (directory/'verified').exists():raise ValueError('tampered payload')
+                    return manifest['files']
+            digest=hashlib.sha256(raw).hexdigest()
+            self.assertEqual(module.previous_release(Helper,[root],'0'*64),(None,{}))
+            with self.assertRaises(ValueError):module.previous_release(Helper,[root],digest)
+            (root/'verified').touch()
+            self.assertEqual(module.previous_release(Helper,[root],digest),(root,{'/app/server/utils/a.js':'known'}))
+
+    def test_approved_previous_package_does_not_allow_deleted_server_code(self):
+        name='/app/server/utils/a.js'
+        class Driver:
+            def run(self,*args,**kwargs):return json.dumps({} if args[0]=='exec' else {name:['old',0o644,0,0]})
+        with self.assertRaises(ValueError):module.verify_container_code(Driver(),'web','base',{name:'old'})
 
     def test_metadata_restore_keeps_the_original_image_user_and_valid_dockerfile_lines(self):
         steps=module.metadata_steps('1000:1000')

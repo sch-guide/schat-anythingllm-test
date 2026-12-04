@@ -115,22 +115,58 @@ roots.forEach(visit);process.stdout.write(JSON.stringify(result));
 """
 
 
-def verify_container_code(driver,container,base_image):
+def previous_release(helper,candidates=None,expected_sha=POLICY['manifest_sha']):
+    # Trust the pinned, previously verified package, never arbitrary container edits.
+    for folder in candidates if candidates is not None else sorted(Path.home().glob('schat-release-check.*')):
+        manifest=folder/'manifest.json'
+        if folder.is_symlink() or not manifest.is_file() or manifest.is_symlink():continue
+        raw=manifest.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=expected_sha:continue
+        entries=helper.verify_payload(folder,json.loads(raw))
+        return folder,{'/app/'+entry['path']:entry['new'] for entry in entries}
+    return None,{}
+
+
+def verify_container_code(driver,container,base_image,approved=None):
     # docker diff scans the whole writable layer, including large dependencies.
     # Compare only the same protected program trees; never read storage/.env.
     current=json.loads(driver.run('exec',container,'node','--max-old-space-size=64','-e',CODE_PROBE))
     baseline=json.loads(driver.run('run','--rm','--network','none','--read-only','--memory','128m',
         '--entrypoint','node',base_image,'--max-old-space-size=64','-e',CODE_PROBE))
-    metadata={};permissions_changed=False
+    approved=approved or {};metadata={};permissions_changed=False;delta={'copies':[],'removed':[]}
+    previous_ui={name:value for name,value in approved.items() if name.startswith('/app/server/public/')}
+    complete_ui=bool(previous_ui) and all(isinstance(current.get(name),list) and current[name][0]==value for name,value in previous_ui.items())
+    approved_dirs={str(parent) for name in approved for parent in PurePosixPath(name).parents}
     for name in sorted(set(current)|set(baseline)):
         now=current.get(name);before=baseline.get(name)
         structured=isinstance(now,list) and isinstance(before,list) and len(now)==len(before)==4
         if now!=before and not (structured and now[0]==before[0]):
-            raise ValueError('실행 컨테이너에 이미지와 다른 프로그램 파일이 있습니다. 기존 수정 보존을 위해 중단합니다: '+name)
-        if structured:
+            if isinstance(now,list) and len(now)==4 and approved.get(name)==now[0]:delta['copies'].append(name)
+            elif isinstance(now,list) and now[0]=='directory' and before is None and name in approved_dirs:pass
+            elif now is None and name.startswith('/app/server/public/') and complete_ui:delta['removed'].append(name)
+            else:raise ValueError('실행 컨테이너에 확인되지 않은 프로그램 변경이 있습니다. 이전 검증 배포본과 일치하지 않아 중단합니다: '+name)
+        if isinstance(now,list) and len(now)==4:
             metadata[name]=now[1:]
-            permissions_changed |= now[1:]!=before[1:]
-    return metadata,permissions_changed
+            permissions_changed |= not structured or now[1:]!=before[1:]
+    return metadata,permissions_changed,delta
+
+
+def previous_code_steps(release,folder,delta,user):
+    if not delta['copies'] and not delta['removed']:return ''
+    for name in delta['copies']:
+        relative=PurePosixPath(name).relative_to('/app')
+        target=release/'previous-files'/relative
+        target.parent.mkdir(parents=True,exist_ok=True)
+        shutil.copyfile(folder/'files'/relative,target)
+    # Deletions run only inside the rollback image and only under the public UI tree.
+    removed=delta['removed']
+    if any(not name.startswith('/app/server/public/') or '..' in PurePosixPath(name).parts for name in removed):raise ValueError('화면 정리 경로가 예상과 다릅니다.')
+    write_private(release/'previous-public-removed.json',json.dumps(removed))
+    script='const fs=require("fs"),p="/tmp/schat-previous-public-removed.json";for(const f of JSON.parse(fs.readFileSync(p,"utf8")))fs.rmSync(f,{recursive:true,force:true});fs.unlinkSync(p);'
+    return (('USER root\n' if user else '')+
+        ('COPY previous-files/ /app/\n' if delta['copies'] else '')+
+        'COPY previous-public-removed.json /tmp/schat-previous-public-removed.json\nRUN node -e '+shlex.quote(script)+'\n'+
+        ('USER '+user+'\n' if user else ''))
 
 
 METADATA_APPLY='''const fs=require("fs"),p="/tmp/schat-code-metadata.json";
@@ -259,14 +295,16 @@ def prepare(release,driver,policy=POLICY):
     if not info['State']['Running'] or info['Image']!=policy['base_image']:raise ValueError('기존 이미지 또는 실행 상태가 달라졌습니다.')
     reject_code_mounts(info.get('Mounts',[]),[entry['path'] for entry in entries])
     print('프로그램 파일 확인 중입니다. DB·문서·설치 라이브러리는 비교하지 않습니다.',flush=True)
-    code_metadata,permissions_changed=verify_container_code(driver,policy['container'],policy['base_image'])
+    previous,approved=previous_release(helper)
+    code_metadata,permissions_changed,delta=verify_container_code(driver,policy['container'],policy['base_image'],approved)
+    preserve_changes=permissions_changed or bool(delta['copies'] or delta['removed'])
     names=[entry['path'] for entry in entries]
     observed=json.loads(driver.run('exec','-i',policy['container'],'node','--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps(names)))
     if helper.runtime_state(entries,observed['hashes'])!='baseline':raise ValueError('기존 코드가 사전점검 기준과 다릅니다.')
     if shutil.disk_usage(release).free<512*1024*1024+sum(entry['bytes'] for entry in entries)*3:raise ValueError('이미지 준비용 여유 공간이 부족합니다.')
     base=driver.inspect('image',policy['base_image'])
     suffix=policy['manifest_sha'][:12];base_tag='schat-web-base:'+policy['base_image'].split(':')[1][:12]
-    if permissions_changed:base_tag='schat-web-base:'+fingerprint([policy['base_image'],code_metadata])[:12]
+    if preserve_changes:base_tag='schat-web-base:'+fingerprint([policy['base_image'],code_metadata,delta,approved])[:12]
     new_tag='schat-web-release:'+suffix
     new_override=release/'compose.release.json';old_override=release/'compose.original.json'
     check_persistent({'policy':policy,'new_tag':new_tag,'base_tag':base_tag,'new_override':str(new_override)})
@@ -280,15 +318,16 @@ def prepare(release,driver,policy=POLICY):
     if not all(value.isdigit() for value in uidgid.split(':')) or uidgid.count(':')!=1:raise ValueError('기존 파일 사용자 확인 실패')
     write_private(release/'code-metadata.json',json.dumps(code_metadata))
     permission_steps=metadata_steps(base['Config'].get('User') or '')
+    previous_steps=previous_code_steps(release,previous,delta,base['Config'].get('User') or '')
     write_private(release/'Dockerfile.release',f'FROM {base_tag}\nLABEL org.schat.manifest="{policy["manifest_sha"]}"\nCOPY --chown={uidgid} files/ /app/\n'+permission_steps)
     write_private(release/'Dockerfile.original',f'FROM {base_tag}\n')
-    write_private(release/'.dockerignore','*\n!files\n!files/**\n!Dockerfile.release\n!Dockerfile.original\n!Dockerfile.metadata\n!code-metadata.json\n')
+    write_private(release/'.dockerignore','*\n!files\n!files/**\n!previous-files\n!previous-files/**\n!previous-public-removed.json\n!Dockerfile.release\n!Dockerfile.original\n!Dockerfile.metadata\n!code-metadata.json\n')
     # These are local image references, not copies of DB, documents or credentials.
-    if permissions_changed:
-        print('프로그램 내용은 같습니다. 현재 파일·폴더 권한을 원복 이미지에도 보존합니다.',flush=True)
+    if preserve_changes:
+        print('확인된 이전 배포 코드와 현재 권한을 원복 이미지에 보존합니다. 확인된 변경 파일: '+str(len(delta['copies'])),flush=True)
         source_tag='schat-web-source:'+policy['base_image'].split(':')[1][:12]
         driver.run('tag',policy['base_image'],source_tag)
-        write_private(release/'Dockerfile.metadata',f'FROM {source_tag}\n'+permission_steps)
+        write_private(release/'Dockerfile.metadata',f'FROM {source_tag}\n'+previous_steps+permission_steps)
         driver.run('build','--network=none','--pull=false','-t',base_tag,'-f',str(release/'Dockerfile.metadata'),str(release),timeout=600)
         if verify_container_code(driver,policy['container'],base_tag)[1]:raise ValueError('기존 프로그램 권한 보존 확인 실패')
     else:driver.run('tag',policy['base_image'],base_tag)
@@ -364,7 +403,7 @@ def activate(release,driver,approved=False,policy=POLICY):
     if current['Id']!=state['original_container'] or current['Image']!=state['original_image']:raise ValueError('준비 이후 기존 컨테이너가 달라졌습니다.')
     if runtime_layout(current)!=state['layout']:raise ValueError('준비 이후 실행 설정이 달라졌습니다.')
     print('웹 교체 전 프로그램 파일을 다시 확인합니다.',flush=True)
-    if verify_container_code(driver,policy['container'],state['original_image'])[0]!=state.get('code_metadata'):
+    if verify_container_code(driver,policy['container'],state.get('rollback_image',state['original_image']))[0]!=state.get('code_metadata'):
         raise ValueError('준비 이후 프로그램 권한이 바뀌어 교체를 보류합니다.')
     original=json.loads(driver.run('exec','-i',policy['container'],'node','--max-old-space-size=64','-e',helper.SERVER_PROBE,input=json.dumps([entry['path'] for entry in entries])))
     if helper.runtime_state(entries,original['hashes'])!='baseline':raise ValueError('준비 이후 기존 코드가 바뀌었습니다.')
